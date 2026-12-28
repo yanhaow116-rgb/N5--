@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172653">
-<title>N5 日语学习系统</title>
+<title>N5 日语学习系统｜标准日本语初级上册参照版</title>
 <style>
 :root{--navy:#172653;--blue:#405fd0;--pale:#edf1ff;--bg:#f4f6fb;--card:#fff;--ink:#20283b;--muted:#69758a;--line:#e4e8f1;--green:#147a55;--red:#b43d4b;--amber:#96620e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans SC",sans-serif}
@@ -35,8 +35,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:cen
  <div class="card metric"><b> N5 </b><span>当前学习等级</span></div>
 </section>
 <section class="panel">
- <div class="row between"><div><b>学习进度</b><div class="muted">建议每天60分钟；由你主动开始，不设置强制时间。</div></div><span class="pill" id="streak">本机学习记录</span></div>
- <div class="bar"><i id="progress"></i></div><div class="small" id="progressText">已完成0个练习单元</div>
+ <div class="row between"><div><b>学习进度</b><div class="muted">建议每天60分钟；累计练习60次作为首轮参考目标，不设强制时间。</div></div><span class="pill" id="streak">本机学习记录</span></div>
+ <div class="bar"><i id="progress"></i></div><div class="small" id="progressText">已完成0次练习</div>
 </section>
 <nav class="tabs">
 <button class="tab active" data-tab="listen">听力听写</button><button class="tab" data-tab="speak">口语表达</button><button class="tab" data-tab="read">阅读理解</button><button class="tab" data-tab="write">写作训练</button><button class="tab" data-tab="vocab">词汇库</button><button class="tab" data-tab="grammar">语法库</button><button class="tab" data-tab="review">错题复习</button><button class="tab" data-tab="report">学习报告</button>
@@ -53,6 +53,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:cen
 <div class="prompt" id="lPrompt">点击播放开始听写</div>
 <textarea id="lAnswer" placeholder="听完后写下日语内容……"></textarea>
 <div class="row" style="margin-top:9px"><button id="lSubmit">提交并批改</button><button class="alt" id="lNext">下一题</button><span class="small" id="lNum"></span></div><div id="lFeedback"></div>
+<div class="row" style="margin-top:10px"><button class="gray" id="lMark">☆ 标记为不确定</button><span class="small" id="lMarkStatus">对拿不准的题目进行标记，答对也可以标记。</span></div>
+<div class="card" style="margin-top:14px"><div class="row between"><b>我的不确定词汇／语汇</b><span class="pill" id="lMarkCount">0 项</span></div><p class="small">这里独立保存你主动标记的内容，不会与错题本混在一起。</p><div id="lMarkedList" class="list"></div></div>
 </section>
 
 <section id="speak" class="panel hidden">
@@ -88,15 +90,14 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:cen
 </section>
 
 <section id="vocab" class="panel hidden">
-<h2>N5 核心词汇库</h2><p class="muted">🔊 播放使用设备的日语语音；若未安装日语语音，网页会提示安装方法，不会退回中文发音。按主题检索、听发音、遮住答案自测。词汇库为教学整理清单；JLPT官方不发布唯一固定的N5词表。</p>
-<div class="row"><input id="vSearch" placeholder="搜索假名、汉字或中文" style="flex:1"><select id="vCat"><option value="all">全部主题</option></select><button class="alt" id="vRandom">随机抽词</button></div>
-<div class="list" id="vList" style="margin-top:12px"></div>
+<h2>N5 核心词汇库</h2><p class="muted">🔊 播放使用设备的日语语音；若未安装日语语音，网页会提示安装方法，不会退回中文发音。按主题检索、听发音、遮住答案自测。词汇按《新版中日交流标准日本语》初级上册的生活场景与基础表达扩充，并补充常见N5基础词；不是教材原文词表，也不是JLPT官方封闭词表。</p>
+<div class="row"><input id="vSearch" placeholder="搜索假名、汉字或中文" style="flex:1"><select id="vCat"><option value="all">全部主题</option></select><button class="alt" id="vRandom">随机抽词</button></div><div class="row between" style="margin-top:8px"><span class="small" id="vCount">词汇总量</span><span class="small" id="vPageInfo"></span></div><div class="list" id="vList" style="margin-top:12px"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="alt" id="vMore">加载更多词汇</button></div>
 </section>
 
 <section id="grammar" class="panel hidden">
-<h2>N5 语法与句型库</h2><p class="muted">按功能分类查看核心句型。每条包含接续、含义和例句；点击「测一题」练习理解。</p>
-<div class="row"><select id="gCat"><option value="all">全部分类</option></select><button class="alt" id="gQuiz">测一题</button></div>
-<div id="gList" class="list" style="margin-top:12px"></div><div id="gFeedback"></div>
+<h2>N5 语法与句型库</h2><p class="muted">以《新版中日交流标准日本语》初级上册的基础语法递进为主线，补充常见N5表达。按功能分类查看接续、含义、例句和易错点；「测一题」会随机抽取助词、活用、句型辨析和中译日等题型。</p><div class="feedback info" style="margin:10px 0"><b>教材式学习路径（初级上册／N5）</b><div class="small" style="margin-top:5px">①文字、问候与自我介绍　②指示词、名词判断与所属　③时间、地点、移动与日常动作　④购物、饮食、数量及形容词　⑤动词ます形、过去式与邀请请求　⑥存在表达、て形、原因与综合运用。每一阶段都安排词汇、语法、听写、阅读和造句练习。</div><div class="small" style="margin-top:5px">下册对应更高阶段内容；本系统当前仍以N5为边界。教材中超出N5的项目不混入核心测验。</div></div><div class="row"><select id="gCat"><option value="all">全部分类</option></select><button class="alt" id="gQuiz" type="button">测一题</button><button class="gray" id="gQuizAgain" type="button">再测一题</button><span class="small" id="gScore">语法测验：0 题 · 正确 0 题</span></div>
+<div id="gQuizArea" class="card hidden" style="margin-top:12px" aria-live="polite"></div>
+<div id="gList" class="list" style="margin-top:12px"></div><div id="gFeedback" aria-live="polite"></div>
 </section>
 
 <section id="review" class="panel hidden">
@@ -109,7 +110,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:cen
 <div class="row"><button class="alt" id="exportAll">导出完整备份</button><label class="gray" style="padding:9px 12px;border-radius:9px;cursor:pointer">导入备份<input id="importFile" type="file" accept=".json" hidden></label><button class="gray" id="resetAll">重置本机数据</button></div>
 <p class="small">所有学习记录默认保存在本机浏览器。清理浏览器数据或更换设备前，请先导出备份。</p>
 </section>
-</main><footer>日本語 N5 学习系统 · 增强版 · 本地学习记录；AI批改仅在你主动配置并提交时向所选接口发送文本</footer>
+</main><footer>日本語 N5 学习系统 · 教材进阶版 · 本地学习记录；AI批改仅在你主动配置并提交时向所选接口发送文本<br><span id="systemHealth">正在检查学习模块……</span></footer>
 <script>
 const V=[
 ["あう","会う","见面","动词"],["あお","青","蓝色","颜色"],["あおい","青い","蓝色的","形容词"],["あか","赤","红色","颜色"],["あかい","赤い","红色的","形容词"],["あき","秋","秋天","季节"],["あける","開ける","打开","动词"],["あげる","上げる","给、举起","动词"],["あさ","朝","早晨","时间"],["あさごはん","朝ご飯","早饭","饮食"],["あした","明日","明天","时间"],["あそこ","","那里","地点"],["あそぶ","遊ぶ","玩","动词"],["あたたかい","暖かい","暖和的","形容词"],["あたま","頭","头","身体"],["あたらしい","新しい","新的","形容词"],["あちら","","那边、那位","地点"],["あつい","暑い／熱い","热的","形容词"],["あと","後","之后","时间"],["あなた","","你","代词"],["あに","兄","哥哥","家庭"],["あね","姉","姐姐","家庭"],["あの","","那个","指示词"],["アパート","","公寓","生活"],["あびる","浴びる","淋浴","动词"],["あぶない","危ない","危险","形容词"],["あまい","甘い","甜的","形容词"],["あまり","","不太（与否定搭配）","副词"],["あめ","雨","雨","天气"],["あめ","飴","糖","饮食"],["あらう","洗う","洗","动词"],["ある","有（无生命）","有","动词"],["あるく","歩く","走路","动词"],["いい／よい","","好","形容词"],["いう","言う","说","动词"],["いえ","家","家","生活"],["いく","行く","去","动词"],["いくつ","","几个、几岁","疑问词"],["いくら","","多少钱","疑问词"],["いけ","池","池塘","自然"],["いしゃ","医者","医生","职业"],["いす","椅子","椅子","生活"],["いそがしい","忙しい","忙的","形容词"],["いたい","痛い","疼的","形容词"],["いち","一","一","数字"],["いちにち","一日","一天","时间"],["いちばん","","最、第一","副词"],["いつ","","什么时候","疑问词"],["いつか","五日","五号／五天","时间"],["いっしょ","一緒","一起","副词"],["いつつ","五つ","五个","数字"],["いつも","","总是","副词"],["いぬ","犬","狗","动物"],["いま","今","现在","时间"],["いみ","意味","意思","名词"],["いもうと","妹","妹妹","家庭"],["いや","嫌","讨厌","形容词"],["いりぐち","入口","入口","地点"],["いる","いる","有（有生命）","动词"],["いれる","入れる","放入","动词"],["いろ","色","颜色","名词"],["うえ","上","上面","方位"],["うしろ","後ろ","后面","方位"],["うた","歌","歌","文化"],["うたう","歌う","唱歌","动词"],["うち","家","家、内部","生活"],["うまれる","生まれる","出生","动词"],["うみ","海","海","自然"],["うる","売る","卖","动词"],["うるさい","煩い","吵闹的","形容词"],["うわぎ","上着","外套","衣物"],["え","絵","画","名词"],["えいが","映画","电影","文化"],["えいがかん","映画館","电影院","地点"],["えいご","英語","英语","语言"],["ええ","","是、嗯","表达"],["えき","駅","车站","地点"],["エレベーター","","电梯","生活"],["えん","円","日元、圆","数字"],["おいしい","","好吃的","形容词"],["おおきい","大きい","大的","形容词"],["おおぜい","大勢","许多人","数量"],["おかあさん","お母さん","母亲","家庭"],["おかし","お菓子","点心","饮食"],["おかね","お金","钱","生活"],["おきる","起きる","起床","动词"],["おく","置く","放置","动词"],["おくさん","奥さん","夫人","家庭"],["おさけ","お酒","酒","饮食"],["おさら","お皿","盘子","生活"],["おじ","叔父／伯父","叔叔、伯伯","家庭"],["おじいさん","","爷爷、老爷爷","家庭"],["おしえる","教える","教","动词"],["おす","押す","推、按","动词"],["おそい","遅い","晚、慢","形容词"],["おちゃ","お茶","茶","饮食"],["おてあらい","お手洗い","洗手间","地点"],["おとうさん","お父さん","父亲","家庭"],["おとうと","弟","弟弟","家庭"],["おとこ","男","男人","名词"],["おとこのこ","男の子","男孩","名词"],["おととい","一昨日","前天","时间"],["おとな","大人","大人","名词"],["おなか","","肚子","身体"],["おなじ","同じ","相同","形容词"],["おにいさん","お兄さん","哥哥","家庭"],["おねえさん","お姉さん","姐姐","家庭"],["おば","叔母／伯母","阿姨、姑妈","家庭"],["おばあさん","","奶奶、老奶奶","家庭"],["おふろ","お風呂","浴室、洗澡","生活"],["おべんとう","お弁当","便当","饮食"],["おぼえる","覚える","记住","动词"],["おまわりさん","","警察","职业"],["おもい","重い","重的","形容词"],["おもしろい","面白い","有趣的","形容词"],["およぐ","泳ぐ","游泳","动词"],["おりる","降りる","下车、下来","动词"],["おわる","終わる","结束","动词"],["おんがく","音楽","音乐","文化"],["おんな","女","女人","名词"],["おんなのこ","女の子","女孩","名词"],["かい","回","次","量词"],["かいしゃ","会社","公司","地点"],["かいだん","階段","楼梯","地点"],["かう","買う","买","动词"],["かえす","返す","归还","动词"],["かえる","帰る","回家","动词"],["かお","顔","脸","身体"],["かく","書く","写","动词"],["かける","掛ける","挂、打（电话）","动词"],["かさ","傘","伞","生活"],["かす","貸す","借出","动词"],["かぜ","風","风","天气"],["かぜ","風邪","感冒","健康"],["かぞく","家族","家人","家庭"],["かた","方","位（敬称）","表达"],["かたかな","片仮名","片假名","语言"],["かちょう","課長","科长","职业"],["かばん","","包","生活"],["かびん","花瓶","花瓶","生活"],["かぶる","被る","戴（帽子）","动词"],["かみ","紙","纸","生活"],["かみ","髪","头发","身体"],["からい","辛い","辣的","形容词"],["からだ","体","身体","身体"],["かりる","借りる","借入","动词"],["かるい","軽い","轻的","形容词"],["かわ","川","河","自然"],["かわいい","","可爱的","形容词"],["かんじ","漢字","汉字","语言"],["き","木","树","自然"],["きいろ","黄色","黄色","颜色"],["きいろい","黄色い","黄色的","形容词"],["きえる","消える","消失","动词"],["きく","聞く","听、问","动词"],["きた","北","北","方位"],["きたない","汚い","脏的","形容词"],["きっさてん","喫茶店","咖啡馆","地点"],["きって","切手","邮票","生活"],["きっぷ","切符","票","生活"],["きのう","昨日","昨天","时间"],["きゅう","九","九","数字"],["ぎゅうにゅう","牛乳","牛奶","饮食"],["きょう","今日","今天","时间"],["きょうしつ","教室","教室","地点"],["きょうだい","兄弟","兄弟姐妹","家庭"],["きょねん","去年","去年","时间"],["きらい","嫌い","讨厌","形容词"],["きる","着る","穿（上衣）","动词"],["きる","切る","切","动词"],["きれい","","漂亮、干净","形容词"],["きんようび","金曜日","星期五","时间"],["く","九","九","数字"],["くすり","薬","药","生活"],["ください","","请给我","表达"],["くだもの","果物","水果","饮食"],["くち","口","嘴","身体"],["くつ","靴","鞋","衣物"],["くつした","靴下","袜子","衣物"],["くに","国","国家","名词"],["くも","雲","云","自然"],["くもり","曇り","阴天","天气"],["くらい","暗い","暗的","形容词"],["くらす","暮らす","生活","动词"],["くる","来る","来","动词"],["くるま","車","汽车","交通"],["くろ","黒","黑色","颜色"],["くろい","黒い","黑色的","形容词"],["けさ","今朝","今天早上","时间"],["けす","消す","关掉、擦掉","动词"],["けっこう","結構","相当、足够","副词"],["けっこん","結婚","结婚","生活"],["げつようび","月曜日","星期一","时间"],["げんかん","玄関","门厅","地点"],["げんき","元気","健康、有精神","形容词"],["ご","五","五","数字"],["こうえん","公園","公园","地点"],["こうさてん","交差点","十字路口","地点"],["こうちゃ","紅茶","红茶","饮食"],["こうばん","交番","派出所","地点"],["こえ","声","声音","名词"],["コート","","大衣","衣物"],["ここ","","这里","地点"],["ごご","午後","下午","时间"],["ここのか","九日","九号／九天","时间"],["ここのつ","九つ","九个","数字"],["ごぜん","午前","上午","时间"],["こたえる","答える","回答","动词"],["こちら","","这边、这位","地点"],["こっち","","这边（口语）","地点"],["ことし","今年","今年","时间"],["ことば","言葉","语言、词语","语言"],["こども","子供","孩子","家庭"],["この","","这个","指示词"],["ごはん","ご飯","饭","饮食"],["コピー","","复印","生活"],["こまる","困る","为难","动词"],["これ","","这个","指示词"],["こんげつ","今月","这个月","时间"],["こんしゅう","今週","这周","时间"],["こんな","","这样的","指示词"],["こんばん","今晩","今晚","时间"],["さあ","","那么、来吧","表达"],["さい","歳","岁","量词"],["さいふ","財布","钱包","生活"],["さかな","魚","鱼","饮食"],["さき","先","前面、先","方位"],["さく","咲く","开花","动词"],["さくぶん","作文","作文","学习"],["さす","差す","撑（伞）","动词"],["さつ","冊","册","量词"],["ざっし","雑誌","杂志","文化"],["さとう","砂糖","砂糖","饮食"],["さむい","寒い","寒冷的","形容词"],["さらいねん","再来年","后年","时间"],["さん","三","三","数字"],["さんぽ","散歩","散步","动词"],["し","四","四","数字"],["しお","塩","盐","饮食"],["しかし","","但是","连接词"],["じかん","時間","时间","时间"],["しごと","仕事","工作","名词"],["じしょ","辞書","词典","学习"],["しずか","静か","安静的","形容词"],["した","下","下面","方位"],["しつもん","質問","问题","学习"],["じてんしゃ","自転車","自行车","交通"],["じどうしゃ","自動車","汽车","交通"],["しぬ","死ぬ","死","动词"],["じびき","字引","字典","学习"],["じぶん","自分","自己","代词"],["しまる","閉まる","关闭（自动）","动词"],["しめる","閉める","关闭（他动）","动词"],["じゃ／じゃあ","","那么","表达"],["しゃしん","写真","照片","文化"],["シャツ","","衬衫","衣物"],["シャワー","","淋浴","生活"],["じゅう","十","十","数字"],["じゅぎょう","授業","课","学习"],["しゅくだい","宿題","作业","学习"],["じょうず","上手","擅长","形容词"],["じょうぶ","丈夫","结实、健康","形容词"],["しょうゆ","醤油","酱油","饮食"],["しょくどう","食堂","食堂","地点"],["しる","知る","知道","动词"],["しろ","白","白色","颜色"],["しろい","白い","白色的","形容词"],["しんぶん","新聞","报纸","文化"],["すいようび","水曜日","星期三","时间"],["すう","吸う","吸（烟等）","动词"],["すき","好き","喜欢","形容词"],["すぐ","","马上","副词"],["すこし","少し","一点","副词"],["すずしい","涼しい","凉爽的","形容词"],["ストーブ","","暖炉、取暖器","生活"],["スプーン","","勺子","生活"],["スポーツ","","运动","运动"],["ズボン","","裤子","衣物"],["すむ","住む","居住","动词"],["する","","做","动词"],["すわる","座る","坐","动词"],["せ","背","身高、背","身体"],["せいと","生徒","学生","学习"],["せっけん","","肥皂","生活"],["せびろ","背広","西装","衣物"],["せまい","狭い","狭窄的","形容词"],["ゼロ","","零","数字"],["せん","千","千","数字"],["せんげつ","先月","上个月","时间"],["せんしゅう","先週","上周","时间"],["せんせい","先生","老师","职业"],["せんたく","洗濯","洗衣服","生活"],["ぜんぶ","全部","全部","副词"],["そう","","那样","表达"],["そうじ","掃除","打扫","生活"],["そうして","","然后","连接词"],["そこ","","那里","地点"],["そちら","","那边、那位","地点"],["そっち","","那边（口语）","地点"],["そと","外","外面","方位"],["その","","那个","指示词"],["そば","","旁边","方位"],["そら","空","天空","自然"],["それ","","那个","指示词"],["それから","","然后、还有","连接词"],["それでは","","那么","表达"],["だいがく","大学","大学","学习"],["だいがくせい","大学生","大学生","学习"],["だいじょうぶ","大丈夫","没关系","表达"],["だいすき","大好き","非常喜欢","形容词"],["たいせつ","大切","重要","形容词"],["たいてい","","通常","副词"],["たいへん","大変","辛苦、严重","形容词"],["たかい","高い","高、贵","形容词"],["たくさん","","很多","副词"],["タクシー","","出租车","交通"],["だす","出す","拿出、寄出","动词"],["たつ","立つ","站立","动词"],["たてもの","建物","建筑物","地点"],["たのしい","楽しい","快乐的","形容词"],["たのむ","頼む","拜托","动词"],["たべる","食べる","吃","动词"],["たまご","卵","鸡蛋","饮食"],["だれ","","谁","疑问词"],["だれか","","某人","代词"],["たんじょうび","誕生日","生日","时间"],["だんだん","","渐渐","副词"],["ちいさい","小さい","小的","形容词"],["ちかい","近い","近的","形容词"],["ちがう","違う","不同","动词"],["ちかく","近く","附近","地点"],["ちかてつ","地下鉄","地铁","交通"],["ちず","地図","地图","生活"],["ちち","父","父亲（自称）","家庭"],["ちゃいろ","茶色","茶色","颜色"],["ちゃわん","茶碗","饭碗","生活"],["ちょうど","","正好","副词"],["ちょっと","","稍微","副词"],["ついたち","一日","一号","时间"],["つかう","使う","使用","动词"],["つかれる","疲れる","疲劳","动词"],["つぎ","次","下一个","时间"],["つく","着く","到达","动词"],["つくえ","机","桌子","生活"],["つくる","作る","制作","动词"],["つける","付ける","打开（电器）","动词"],["つとめる","勤める","工作、任职","动词"],["つま","妻","妻子","家庭"],["つめたい","冷たい","冰凉的","形容词"],["つよい","強い","强的","形容词"],["て","手","手","身体"],["テープ","","磁带","生活"],["テーブル","","桌子","生活"],["でかける","出かける","外出","动词"],["てがみ","手紙","信","生活"],["できる","","会、能够","动词"],["でぐち","出口","出口","地点"],["テスト","","考试","学习"],["では","","那么","表达"],["デパート","","百货商店","地点"],["でも","","但是","连接词"],["でんき","電気","电、灯","生活"],["でんしゃ","電車","电车","交通"],["でんわ","電話","电话","生活"],["と","戸","门","生活"],["ドア","","门","生活"],["トイレ","","厕所","地点"],["どう","","怎样","疑问词"],["どうして","","为什么","疑问词"],["どうぞ","","请","表达"],["どうぶつ","動物","动物","自然"],["どうも","","谢谢、实在","表达"],["とお","十","十个","数字"],["とおい","遠い","远的","形容词"],["とおか","十日","十号／十天","时间"],["とき","時","时候","时间"],["ときどき","時々","有时","副词"],["とけい","時計","钟表","生活"],["どこ","","哪里","疑问词"],["ところ","所","地方","地点"],["とし","年","年","时间"],["としょかん","図書館","图书馆","地点"],["どちら","","哪边、哪位","疑问词"],["どっち","","哪边（口语）","疑问词"],["とても","","非常","副词"],["どなた","","哪位（敬语）","疑问词"],["となり","隣","旁边","方位"],["どの","","哪个","疑问词"],["とぶ","飛ぶ","飞","动词"],["とまる","止まる","停","动词"],["ともだち","友達","朋友","人际"],["どようび","土曜日","星期六","时间"],["とり","鳥","鸟","动物"],["とる","取る","拿、取","动词"],["とる","撮る","拍摄","动词"],["どれ","","哪个","疑问词"],["どんな","","什么样的","疑问词"],["ない","","没有","表达"],["ナイフ","","刀","生活"],["なか","中","里面","方位"],["ながい","長い","长的","形容词"],["なく","","哭","动词"],["なつ","夏","夏天","季节"],["なつやすみ","夏休み","暑假","时间"],["ななつ","七つ","七个","数字"],["なに／なん","何","什么","疑问词"],["なのか","七日","七号／七天","时间"],["なまえ","名前","名字","名词"],["ならう","習う","学习","动词"],["ならぶ","並ぶ","排列","动词"],["ならべる","並べる","排列","动词"],["なる","","变成","动词"],["に","二","二","数字"],["にぎやか","賑やか","热闹的","形容词"],["にく","肉","肉","饮食"],["にし","西","西","方位"],["にちようび","日曜日","星期日","时间"],["にもつ","荷物","行李","生活"],["ニュース","","新闻","媒体"],["にわ","庭","院子","地点"],["ぬぐ","脱ぐ","脱衣服","动词"],["ぬるい","温い","温的","形容词"],["ネクタイ","","领带","衣物"],["ねこ","猫","猫","动物"],["ねる","寝る","睡觉","动词"],["ノート","","笔记本","学习"],["のぼる","登る","登、爬","动词"],["のみもの","飲み物","饮料","饮食"],["のむ","飲む","喝","动词"],["のる","乗る","乘坐","动词"],["は","歯","牙齿","身体"],["パーティー","","聚会","生活"],["はい","","是","表达"],["はいざら","灰皿","烟灰缸","生活"],["はいる","入る","进入","动词"],["はがき","","明信片","生活"],["はく","履く","穿（鞋裤）","动词"],["はこ","箱","箱子","生活"],["はし","橋","桥","地点"],["はし","箸","筷子","饮食"],["はじまる","始まる","开始（自动）","动词"],["はじめ","初め","开始","时间"],["はじめて","初めて","第一次","副词"],["はしる","走る","跑","动词"],["バス","","公交车","交通"],["バター","","黄油","饮食"],["はたち","二十歳","二十岁","年龄"],["はたらく","働く","工作","动词"],["はち","八","八","数字"],["はつか","二十日","二十号／二十天","时间"],["はな","花","花","自然"],["はな","鼻","鼻子","身体"],["はなし","話","话","名词"],["はなす","話す","说话","动词"],["はやい","早い","早的","形容词"],["はやい","速い","快的","形容词"],["はる","春","春天","季节"],["はる","貼る","贴","动词"],["はれる","晴れる","放晴","动词"],["はん","半","半","时间"],["ばん","晩","晚上","时间"],["パン","","面包","饮食"],["ハンカチ","","手帕","生活"],["ばんごう","番号","号码","名词"],["ばんごはん","晩ご飯","晚饭","饮食"],["はんぶん","半分","一半","数量"],["ひがし","東","东","方位"],["ひく","引く","拉、查词典","动词"],["ひく","弾く","弹奏","动词"],["ひくい","低い","低的","形容词"],["ひこうき","飛行機","飞机","交通"],["ひだり","左","左边","方位"],["ひと","人","人","名词"],["ひとつ","一つ","一个","数字"],["ひとつき","一月","一个月","时间"],["ひとり","一人","一个人","数量"],["ひま","暇","空闲","形容词"],["ひゃく","百","百","数字"],["びょういん","病院","医院","地点"],["びょうき","病気","生病","健康"],["ひらがな","平仮名","平假名","语言"],["ひる","昼","白天、中午","时间"],["ひるごはん","昼ご飯","午饭","饮食"],["ひろい","広い","宽敞的","形容词"],["フィルム","","胶卷","生活"],["ふうとう","封筒","信封","生活"],["プール","","游泳池","运动"],["フォーク","","叉子","生活"],["ふく","服","衣服","衣物"],["ふく","吹く","吹","动词"],["ふたつ","二つ","两个","数字"],["ぶたにく","豚肉","猪肉","饮食"],["ふたり","二人","两个人","数量"],["ふつか","二日","二号／两天","时间"],["ふとい","太い","粗的","形容词"],["ふゆ","冬","冬天","季节"],["ふる","降る","下（雨雪）","动词"],["ふるい","古い","旧的","形容词"],["ふろ","風呂","澡","生活"],["ぶん","分","分钟、份","量词"],["ぶんしょう","文章","文章","学习"],["ページ","","页","学习"],["へた","下手","不擅长","形容词"],["ベッド","","床","生活"],["ペット","","宠物","动物"],["へや","部屋","房间","地点"],["へん","辺","附近","地点"],["ペン","","笔","学习"],["べんきょう","勉強","学习","学习"],["べんり","便利","方便","形容词"],["ほう","","方向、方面","名词"],["ぼうし","帽子","帽子","衣物"],["ほか","他","其他","名词"],["ポケット","","口袋","衣物"],["ほしい","欲しい","想要","形容词"],["ほそい","細い","细的","形容词"],["ボタン","","按钮","生活"],["ホテル","","酒店","地点"],["ほん","本","书","学习"],["ほんだな","本棚","书架","生活"],["ほんとう","本当","真的","表达"],["まい","枚","张（薄物）","量词"],["まいあさ","毎朝","每天早上","时间"],["まいげつ","毎月","每月","时间"],["まいしゅう","毎週","每周","时间"],["まいにち","毎日","每天","时间"],["まいねん","毎年","每年","时间"],["まいばん","毎晩","每天晚上","时间"],["まえ","前","前面、以前","方位"],["まがる","曲がる","转弯","动词"],["まず","","首先","副词"],["また","","又、再","副词"],["まだ","","还、尚未","副词"],["まち","町","城镇","地点"],["まつ","待つ","等待","动词"],["まっすぐ","","笔直","副词"],["マッチ","","火柴","生活"],["まど","窓","窗户","生活"],["まるい","丸い","圆的","形容词"],["まん","万","万","数字"],["まんねんひつ","万年筆","钢笔","生活"],["みがく","磨く","刷、磨","动词"],["みぎ","右","右边","方位"],["みじかい","短い","短的","形容词"],["みず","水","水","饮食"],["みせ","店","商店","地点"],["みせる","見せる","给看","动词"],["みち","道","道路","地点"],["みっか","三日","三号／三天","时间"],["みっつ","三つ","三个","数字"],["みどり","緑","绿色","颜色"],["みなさん","","各位","表达"],["みなみ","南","南","方位"],["みみ","耳","耳朵","身体"],["みる","見る","看","动词"],["みんな","","大家","代词"],["むいか","六日","六号／六天","时间"],["むこう","向こう","对面","方位"],["むずかしい","難しい","困难的","形容词"],["むっつ","六つ","六个","数字"],["むら","村","村庄","地点"],["め","目","眼睛","身体"],["めがね","眼鏡","眼镜","生活"],["もう","","已经、再","副词"],["もういちど","","再一次","表达"],["もくようび","木曜日","星期四","时间"],["もしもし","","喂（电话）","表达"],["もつ","持つ","拿、持有","动词"],["もっと","","更加","副词"],["もの","物","东西","名词"],["もん","門","门","地点"],["もんだい","問題","问题","学习"],["やおや","八百屋","蔬菜店","地点"],["やさい","野菜","蔬菜","饮食"],["やさしい","易しい","简单的","形容词"],["やさしい","優しい","温柔的","形容词"],["やすい","安い","便宜的","形容词"],["やすみ","休み","休息、假期","时间"],["やすむ","休む","休息","动词"],["やっつ","八つ","八个","数字"],["やま","山","山","自然"],["やる","","做、给予","动词"],["ゆうがた","夕方","傍晚","时间"],["ゆうはん","夕飯","晚饭","饮食"],["ゆうびんきょく","郵便局","邮局","地点"],["ゆうべ","","昨晚","时间"],["ゆうめい","有名","有名的","形容词"],["ゆき","雪","雪","天气"],["ゆっくり","","慢慢地","副词"],["ようか","八日","八号／八天","时间"],["ようふく","洋服","西服","衣物"],["よく","","经常、好好地","副词"],["よこ","横","旁边、横向","方位"],["よっか","四日","四号／四天","时间"],["よっつ","四つ","四个","数字"],["よぶ","呼ぶ","叫、邀请","动词"],["よむ","読む","读","动词"],["よる","夜","夜晚","时间"],["よわい","弱い","弱的","形容词"],["らいげつ","来月","下个月","时间"],["らいしゅう","来週","下周","时间"],["らいねん","来年","明年","时间"],["ラジオ","","收音机","生活"],["りっぱ","立派","出色的","形容词"],["りゅうがくせい","留学生","留学生","学习"],["りょうしん","両親","父母","家庭"],["りょうり","料理","料理","饮食"],["りょこう","旅行","旅行","生活"],["れい","零","零","数字"],["れいぞうこ","冷蔵庫","冰箱","生活"],["レコード","","唱片","文化"],["レストラン","","餐厅","地点"],["れんしゅう","練習","练习","学习"],["ろく","六","六","数字"],["わかい","若い","年轻的","形容词"],["わかる","分かる","明白、懂","动词"],["わすれる","忘れる","忘记","动词"],["わたし","私","我","代词"],["わたしたち","私たち","我们","代词"],["わたる","渡る","渡过","动词"],["わるい","悪い","坏的","形容词"]
@@ -180,61 +181,125 @@ const WR=[
 ["请再说一次。","もう一度／言ってください","もう一度言ってください。"]
 ];
 const QA=[["お名前は何ですか。","回答：私は＿＿です。"],["大学生ですか。","回答：はい、大学生です。／いいえ、大学生ではありません。"],["日本語の勉強は好きですか。","回答：はい、とても好きです。"],["週末に何をしますか。","回答：週末は本を読みます。"],["どうして日本語を勉強しますか。","回答：日本の文化が好きですから。"],["毎朝何時に起きますか。","回答：毎朝七時に起きます。"]];
-let db=JSON.parse(localStorage.getItem("n5formal")||'{"done":0,"correct":0,"attempts":0,"wrong":[],"mastered":[],"history":[]}');
-const $=x=>document.getElementById(x);let curL=null,curR=0,curW=0,curS=0,rec=null,reviewIndex=0;
-function persist(){localStorage.setItem("n5formal",JSON.stringify(db));stats();renderWrong()}
-function stats(){$("mDone").textContent=db.done;$("mRate").textContent=db.attempts?Math.round(db.correct/db.attempts*100)+"%":"—";$("mDue").textContent=db.wrong.length;$("progress").style.width=Math.min(100,db.done/60*100)+"%";$("progressText").textContent="累计完成 "+db.done+" 个练习单元；建议每天约60分钟。";$("reportBody").innerHTML=[["练习总数",db.done],["客观题答题数",db.attempts],["正确题数",db.correct],["客观题正确率",db.attempts?Math.round(db.correct/db.attempts*100)+"%":"暂无数据"],["待复习错题",db.wrong.length],["已掌握标记",db.mastered.length]].map(x=>`<div class="card"><b>${x[1]}</b><div class="small">${x[0]}</div></div>`).join("")}
+const DEFAULT_DB={done:0,correct:0,attempts:0,wrong:[],mastered:[],history:[],uncertain:[],grammarQuiz:{attempts:0,correct:0}};
+function normalizeDB(raw){
+ const x=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
+ return {...DEFAULT_DB,...x,done:Number.isFinite(+x.done)&&+x.done>=0?Math.floor(+x.done):0,correct:Number.isFinite(+x.correct)&&+x.correct>=0?Math.floor(+x.correct):0,attempts:Number.isFinite(+x.attempts)&&+x.attempts>=0?Math.floor(+x.attempts):0,wrong:Array.isArray(x.wrong)?x.wrong.filter(v=>v&&typeof v==="object"):[],mastered:Array.isArray(x.mastered)?x.mastered:[],history:Array.isArray(x.history)?x.history:[],uncertain:Array.isArray(x.uncertain)?x.uncertain.filter(v=>v&&typeof v==="object"):[],grammarQuiz:{attempts:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.attempts)||0)),correct:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.correct)||0))}};
+}
+let db;
+try{db=normalizeDB(JSON.parse(localStorage.getItem("n5formal")||"null"));}catch(e){console.warn("学习记录读取失败，将使用空记录：",e);db=normalizeDB(null);}
+const $=x=>document.getElementById(x);let curL=null,curR=0,curW=0,curS=0,rec=null,reviewIndex=0,lAnswered=false;
+function persist(){
+ try{localStorage.setItem("n5formal",JSON.stringify(db));}
+ catch(e){console.warn("学习记录保存失败：",e);const status=$("lMarkStatus");if(status)status.textContent="浏览器存储空间不足或不可用；请导出备份并检查浏览器设置。";}
+ stats();renderWrong();renderUncertain();updateMarkButton();updateGrammarScore();
+}
+function stats(){db=normalizeDB(db);$("mDone").textContent=db.done;$("mRate").textContent=db.attempts?Math.round(db.correct/db.attempts*100)+"%":"—";$("mDue").textContent=db.wrong.length;$("progress").style.width=Math.min(100,db.done/60*100)+"%";$("progressText").textContent="累计完成 "+db.done+" 次练习；进度条仅表示首轮60次练习参考目标。";$("reportBody").innerHTML=[["练习总数",db.done],["客观题答题数",db.attempts],["正确题数",db.correct],["客观题正确率",db.attempts?Math.round(db.correct/db.attempts*100)+"%":"暂无数据"],["待复习错题",db.wrong.length],["已掌握标记",db.mastered.length],["语法测验正确率",db.grammarQuiz.attempts?Math.round(db.grammarQuiz.correct/db.grammarQuiz.attempts*100)+"%":"暂无数据"]].map(x=>`<div class="card"><b>${x[1]}</b><div class="small">${x[0]}</div></div>`).join("")}
 function norm(s){return s.toLowerCase().replace(/[。、，,！!？?：:「」『』\s　]/g,"")}
 let jaVoiceCache=[];
+let speechRequestId=0, activeUtterance=null, speechWatchdog=null;
+const speechDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+if(window.speechSynthesis&&window.speechSynthesis.addEventListener){window.speechSynthesis.addEventListener("voiceschanged",()=>{getJapaneseVoices();});}
 function getJapaneseVoices(){
   if(!window.speechSynthesis)return [];
-  const voices=speechSynthesis.getVoices()||[];
-  jaVoiceCache=voices.filter(v=>/^ja([_-]|$)/i.test(v.lang||""));
+  try{
+    const voices=window.speechSynthesis.getVoices()||[];
+    jaVoiceCache=voices.filter(v=>/^ja([_-]|$)/i.test(v.lang||""));
+  }catch(e){
+    console.warn("Unable to read speech voices:",e);
+    jaVoiceCache=[];
+  }
   return jaVoiceCache;
 }
+async function waitForJapaneseVoice(timeoutMs=1200){
+  let voices=getJapaneseVoices();
+  if(voices.length)return voices;
+  const synth=window.speechSynthesis;
+  await new Promise(resolve=>{
+    let settled=false;
+    let timer=null;
+    const finish=()=>{
+      if(settled)return;
+      settled=true;
+      if(timer)clearTimeout(timer);
+      if(synth.removeEventListener)synth.removeEventListener("voiceschanged",onVoices);
+      resolve();
+    };
+    const onVoices=()=>finish();
+    if(synth.addEventListener)synth.addEventListener("voiceschanged",onVoices);
+    timer=setTimeout(finish,timeoutMs);
+  });
+  return getJapaneseVoices();
+}
 async function speak(text,rate){
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+  const synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance){
     alert("当前浏览器不支持语音合成。请使用最新版 Chrome。");return;
   }
-  speechSynthesis.cancel();
-  let voices=getJapaneseVoices();
-  // Android Chrome may populate its voice list asynchronously.
-  if(!voices.length){
-    await new Promise(resolve=>{
-      let finished=false;
-      const done=()=>{if(finished)return;finished=true;resolve();};
-      if(speechSynthesis.addEventListener){
-        const handler=()=>{speechSynthesis.removeEventListener("voiceschanged",handler);done();};
-        speechSynthesis.addEventListener("voiceschanged",handler,{once:true});
-      }else{
-        const previous=speechSynthesis.onvoiceschanged;
-        speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=previous||null;done();};
-      }
-      setTimeout(done,1400);
-    });
-    voices=getJapaneseVoices();
+  const requestId=++speechRequestId;
+  if(speechWatchdog){clearTimeout(speechWatchdog);speechWatchdog=null;}
+  // Only cancel when a previous utterance is genuinely active; avoid repeatedly
+  // resetting Android Chrome's TTS bridge between ordinary, completed plays.
+  if(synth.speaking||synth.pending||activeUtterance){
+    try{synth.cancel();}catch(e){console.warn("TTS cancel failed:",e);}
+    activeUtterance=null;
+    await speechDelay(120);
   }
+  if(requestId!==speechRequestId)return;
+  const voices=await waitForJapaneseVoice();
+  if(requestId!==speechRequestId)return;
   if(!voices.length){
-    alert("没有检测到日语语音，因此已停止播放，避免误用中文发音。\\n\\n请在安卓系统设置中搜索「文字转语音输出」，将首选引擎设为 Speech Services by Google，并下载/安装日语语音数据；完成后关闭并重新打开 Chrome。");
+    alert("没有检测到日语语音，因此已停止播放，避免误用中文发音。\n\n请在安卓系统设置中搜索「文字转语音输出」，确认 Speech Services by Google 已启用并安装日语语音数据。");
     return;
   }
-  // Prefer a Japanese (Japan) voice, then a locally available Japanese voice.
   const voice=voices.find(v=>/^ja[-_]JP$/i.test(v.lang||""))||
-              voices.find(v=>/japan|日本|google.*ja/i.test((v.name||"")+" "+(v.lang||"")))||
-              voices[0];
+              voices.find(v=>/japan|日本|google.*ja/i.test((v.name||"")+" "+(v.lang||"")))||voices[0];
   const u=new SpeechSynthesisUtterance(String(text));
+  activeUtterance=u;
   u.voice=voice;
   u.lang=voice.lang||"ja-JP";
   u.rate=rate||Number(localStorage.getItem("n5rate")||.82);
   u.pitch=1;
   u.volume=1;
-  u.onerror=e=>console.warn("Japanese speech synthesis error:",e.error);
-  speechSynthesis.speak(u);
+  const clearSpeechWatchdog=()=>{if(speechWatchdog){clearTimeout(speechWatchdog);speechWatchdog=null;}};
+  u.onend=()=>{
+    if(requestId!==speechRequestId)return;
+    clearSpeechWatchdog();
+    activeUtterance=null;
+  };
+  u.onerror=e=>{
+    if(requestId!==speechRequestId)return;
+    clearSpeechWatchdog();
+    activeUtterance=null;
+    console.warn("Japanese speech synthesis error:",e.error);
+  };
+  try{
+    synth.speak(u);
+    // Some Android TTS failures never dispatch onend/onerror. Release the page's
+    // stale utterance state and cancel the stuck request after a generous timeout.
+    const timeout=Math.min(45000,Math.max(12000,String(text).length*650+7000));
+    speechWatchdog=setTimeout(()=>{
+      if(requestId!==speechRequestId||activeUtterance!==u)return;
+      console.warn("Japanese TTS timed out; clearing the stalled utterance.");
+      activeUtterance=null;
+      try{synth.cancel();}catch(e){console.warn("TTS timeout recovery failed:",e);}
+    },timeout);
+  }catch(e){
+    activeUtterance=null;
+    clearSpeechWatchdog();
+    console.error("Unable to start Japanese speech:",e);
+    alert("日语语音启动失败。请稍后重试；如果持续失败，可能需要重新启动 Android 语音服务。");
+  }
 }
-function pickL(){let type=$("lType").value,level=+$("lLevel").value,arr=type==="word"?V.filter(x=>x[0]&&((level===1?["数字","时间","家庭","地点","饮食","动词","代词","学习"].includes(x[3]):level===2?x[3]!=="抽象":true))).map(x=>({q:x[0],answers:[x[0],x[1]].filter(Boolean),meaning:x[2],key:x[0],kind:"word"})):type==="sentence"?SENT.filter(x=>level===1?x[2]==="基础":level===2?x[2]!=="综合":true).map(x=>({q:x[0],answers:[x[0],x[1]],meaning:"句子听写",key:x[1],kind:"sentence"})):DIALOG.map(x=>({q:x[0],answers:x,meaning:"对话听写",key:x[1],kind:"dialogue"}));if($("lCount").value==="review"&&db.wrong.length){let w=db.wrong[Math.floor(Math.random()*db.wrong.length)];curL={q:w.q,answers:[w.a],meaning:"错题复习",key:w.a,kind:"review"}}else curL=arr[Math.floor(Math.random()*arr.length)];$("lPrompt").textContent="题目已准备。点击播放，只听不看。";$("lAnswer").value="";$("lFeedback").innerHTML="";$("lNum").textContent="题库随机抽题"}
+function pickL(){lAnswered=false;$("lSubmit").disabled=false;let type=$("lType").value,level=+$("lLevel").value,arr=type==="word"?V.filter(x=>x[0]&&((level===1?["数字","时间","家庭","地点","饮食","动词","代词","学习"].includes(x[3]):level===2?x[3]!=="抽象":true))).map(x=>({q:x[0],answers:[x[0],x[1]].filter(Boolean),meaning:x[2],key:x[0],kind:"word"})):type==="sentence"?SENT.filter(x=>level===1?x[2]==="基础":level===2?x[2]!=="综合":true).map(x=>({q:x[0],answers:[x[0],x[1]],meaning:"句子听写",key:x[1],kind:"sentence"})):DIALOG.map(x=>({q:x[0],answers:x,meaning:"对话听写",key:x[1],kind:"dialogue"}));if($("lCount").value==="review"&&db.wrong.length){let w=db.wrong[Math.floor(Math.random()*db.wrong.length)];curL={q:w.q,answers:[w.a],meaning:"错题复习",key:w.a,kind:"review"}}else curL=arr[Math.floor(Math.random()*arr.length)];$("lPrompt").textContent="题目已准备。点击播放，只听不看。";$("lAnswer").value="";$("lFeedback").innerHTML="";$("lNum").textContent="题库随机抽题";updateMarkButton()}
 function playL(rate){if(curL)speak(curL.q,rate)}
-$("lPlay").onclick=()=>playL();$("lSlow").onclick=()=>playL(.58);$("lNext").onclick=pickL;$("lType").onchange=pickL;$("lLevel").onchange=pickL;
-$("lSubmit").onclick=()=>{let a=$("lAnswer").value.trim();if(!a)return $("lFeedback").innerHTML='<div class="feedback info">先写下听到的内容。</div>';let ok=curL.answers.some(x=>norm(x)===norm(a));db.done++;db.attempts++;if(ok)db.correct++;else if(!db.wrong.some(x=>x.key===curL.key)){db.wrong.push({q:curL.q,a:curL.answers[0],key:curL.key,kind:"听写",user:a,meaning:curL.meaning})}db.history.push({kind:"听写",ok,date:new Date().toISOString()});$("lPrompt").textContent=curL.q;$("lFeedback").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'正确！':'这题需要复习。'}<br><b>参考答案：</b>${curL.answers.join(" / ")}<br><span class="small">${curL.meaning||""}</span></div>`;persist()};
+function markIdentity(item){return String(item.kind||"")+"::"+String(item.key||item.q||"")}
+function isMarkedCurrent(){return !!curL&&db.uncertain.some(x=>x.id===markIdentity(curL))}
+function updateMarkButton(){const b=$("lMark");if(!b)return;const marked=isMarkedCurrent();b.textContent=marked?"★ 已标记（取消标记）":"☆ 标记为不确定";$("lMarkStatus").textContent=marked?"这道内容已保存在不确定清单中。":"对拿不准的题目进行标记，答对也可以标记。"}
+function renderUncertain(){const box=$("lMarkedList");if(!box)return;$("lMarkCount").textContent=db.uncertain.length+" 项";box.innerHTML=db.uncertain.length?db.uncertain.map((x,i)=>`<div class="item"><div style="min-width:0"><b class="japanese">${escapeHTML(x.key||x.q||"")}</b><div class="small">${escapeHTML(x.meaning||"")}${x.kind?" · "+escapeHTML(x.kind):""}</div><div class="small">${escapeHTML(x.q||"")}</div></div><button class="gray" data-unmark="${i}">移除</button></div>`).join(""):'<div class="muted small">还没有标记内容。听写时遇到不确定的词汇或句式，可以随时标记。</div>';box.querySelectorAll("[data-unmark]").forEach(b=>b.onclick=()=>{db.uncertain.splice(Number(b.dataset.unmark),1);persist()})}
+$("lMark").onclick=()=>{if(!curL)return alert("请先开始一道听写题，再进行标记。");const id=markIdentity(curL),idx=db.uncertain.findIndex(x=>x.id===id);if(idx>=0)db.uncertain.splice(idx,1);else db.uncertain.push({id,q:curL.q,key:curL.key||curL.q,meaning:curL.meaning||"",kind:curL.kind||"听写",date:new Date().toISOString()});persist()};
+$("lPlay").onclick=()=>playL();$("lSlow").onclick=()=>playL(.58);$("lNext").onclick=pickL;$("lType").onchange=pickL;$("lLevel").onchange=pickL;$("lCount").onchange=pickL;
+$("lSubmit").onclick=()=>{if(lAnswered)return;let a=$("lAnswer").value.trim();if(!a)return $("lFeedback").innerHTML='<div class="feedback info">先写下听到的内容。</div>';let ok=curL.answers.some(x=>norm(x)===norm(a));lAnswered=true;$("lSubmit").disabled=true;db.done++;db.attempts++;if(ok)db.correct++;else if(!db.wrong.some(x=>x.key===curL.key)){db.wrong.push({q:curL.q,a:curL.answers[0],key:curL.key,kind:"听写",user:a,meaning:curL.meaning})}db.history.push({kind:"听写",ok,date:new Date().toISOString()});$("lPrompt").textContent=curL.q;$("lFeedback").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'正确！':'这题需要复习。'}<br><b>参考答案：</b>${escapeHTML(curL.answers.join(" / "))}<br><span class="small">${escapeHTML(curL.meaning||"")}</span></div>`;persist()};
 function loadS(){let item=QA[curS%QA.length];$("sMode").value="qa";$("sPrompt").textContent=item[0];$("sAnswer").value="";$("sFeedback").innerHTML=""}
 $("sMode").onchange=()=>{let mode=$("sMode").value;if(mode==="shadow"){$("sPrompt").textContent=SENT[curS%SENT.length][0]}else loadS()};
 $("sPlay").onclick=()=>speak($("sPrompt").textContent);$("sNext").onclick=()=>{curS++;if($("sMode").value==="qa")loadS();else{$("sPrompt").textContent=SENT[curS%SENT.length][0];$("sAnswer").value="";$("sFeedback").innerHTML=""}};
@@ -325,22 +390,80 @@ $("sMic").onclick=()=>{
     feedback.innerHTML='<div class="feedback bad">无法启动语音识别：'+(err.message||err.name||'未知错误')+'</div>';
   }
 };
-$("sCheck").onclick=()=>{let a=$("sAnswer").value.trim();if(!a)return;$("sFeedback").innerHTML='<div class="feedback info">本次表达已记录。<br>你的内容：'+a+'<br>参考句：'+$("sPrompt").textContent+'<br>请结合真实发音和语境判断；当前本地版不具备可靠的音素、声调和语义评分。</div>';db.done++;db.history.push({kind:"口语",date:new Date().toISOString()});persist()};
+$("sCheck").onclick=()=>{let a=$("sAnswer").value.trim();if(!a)return;$("sFeedback").innerHTML='<div class="feedback info">本次表达已记录。<br>你的内容：'+escapeHTML(a)+'<br>参考句：'+escapeHTML($("sPrompt").textContent)+'<br>请结合真实发音和语境判断；当前本地版不具备可靠的音素、声调和语义评分。</div>';db.done++;db.history.push({kind:"口语",date:new Date().toISOString()});persist()};
 function loadR(){let x=READ[curR%READ.length];$("rText").textContent=x[0];$("rQuestion").textContent=x[1];$("rFeedback").innerHTML="";$("rChoices").innerHTML="";x[2].forEach((c,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=(i+1)+". "+c;b.onclick=()=>{db.done++;db.attempts++;let ok=i===x[3];if(ok)db.correct++;else if(!db.wrong.some(w=>w.key===x[1]))db.wrong.push({q:x[1],a:x[2][x[3]],key:x[1],kind:"阅读",user:c,meaning:x[0]});db.history.push({kind:"阅读",ok,date:new Date().toISOString()});$("rFeedback").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'回答正确！':'再检查一下文章信息。'} 正确答案：${x[2][x[3]]}</div>`;persist();[...$("rChoices").children].forEach(y=>y.disabled=true)};$("rChoices").appendChild(b)})}
 $("rNext").onclick=()=>{curR++;loadR()};
 function loadW(){$("wPrompt").textContent=WR[curW%WR.length][0];$("wHintBox").classList.add("hidden");$("wAnswer").value="";$("wFeedback").innerHTML=""}
 $("wHint").onclick=()=>{$("wHintBox").textContent="关键词／句型提示："+WR[curW%WR.length][1];$("wHintBox").classList.remove("hidden")};$("wNext").onclick=()=>{curW++;loadW()};
 $("wCheck").onclick=()=>{let a=$("wAnswer").value.trim();if(!a)return;let ref=WR[curW%WR.length][2],ok=norm(a)===norm(ref);db.done++;db.history.push({kind:"写作",date:new Date().toISOString()});$("wFeedback").innerHTML=`<div class="feedback ${ok?'good':'info'}">${ok?'与参考答案一致。':'已完成自查。'}<br><b>参考表达：</b>${ref}<br>开放式表达不一定只有一种答案；请重点检查助词、动词形式和句子结构。可把你的原句交给ChatGPT进一步精批。</div>`;persist()};
-function renderV(){let term=$("vSearch").value.toLowerCase(),cat=$("vCat").value;let arr=V.filter(x=>(cat==="all"||x[3]===cat)&&x.join(" ").toLowerCase().includes(term)).slice(0,160);$("vList").innerHTML=arr.map((x)=>`<div class="item"><div><b class="japanese">${x[0]} ${x[1]||""}</b><div class="small">${x[2]} · ${x[3]}</div></div><button class="alt" data-word="${x[0]}">🔊</button></div>`).join("")||'<div class="muted">没有找到匹配词汇。</div>';document.querySelectorAll("[data-word]").forEach(b=>b.onclick=()=>speak(b.dataset.word))}
-$("vSearch").oninput=renderV;$("vCat").onchange=renderV;$("vRandom").onclick=()=>{let x=V[Math.floor(Math.random()*V.length)];speak(x[0]);alert("听到发音后，请尝试写出假名。\\n中文释义："+x[2])};
-function renderG(){let cat=$("gCat").value;let arr=G.map((x,i)=>({...{x,i}})).filter(o=>cat==="all"||o.x[0]===cat);$("gList").innerHTML=arr.map(o=>`<div class="item" style="display:block"><div class="row between"><b>${o.x[0]}：<span class="japanese">${o.x[1]}</span></b><span class="pill">N5语法</span></div><div>${o.x[2]}</div><div class="japanese" style="color:#405fd0">${o.x[3]}</div></div>`).join("")}
-$("gCat").onchange=renderG;$("gQuiz").onclick=()=>{let x=G[Math.floor(Math.random()*G.length)];$("gFeedback").innerHTML=`<div class="feedback info"><b>请解释这个句型：</b><br>${x[1]}<br><br>含义：${x[2]}<br>例句：<span class="japanese">${x[3]}</span></div>`};
-function renderWrong(){$("reviewList").innerHTML=db.wrong.length?db.wrong.map((x,i)=>`<div class="item"><div><b>${x.q}</b><div class="small">你的答案：${x.user||"—"} · 参考：${x.a}</div><div class="small">${x.kind||""}</div></div><button class="alt" data-master="${i}">掌握了</button></div>`).join(""):'<div class="muted">错题本暂时为空。保持练习！</div>';document.querySelectorAll("[data-master]").forEach(b=>b.onclick=()=>{let x=db.wrong.splice(+b.dataset.master,1)[0];db.mastered.push(x.key);persist()})}
-$("reviewStart").onclick=()=>{if(!db.wrong.length)return alert("目前没有待复习错题。");let x=db.wrong[0];$("lType").value="word";curL={q:x.q,answers:[x.a],meaning:"错题复习",key:x.key,kind:"review"};document.querySelector('[data-tab="listen"]').click();$("lPrompt").textContent="错题已载入，点击播放。";$("lAnswer").value="";$("lFeedback").innerHTML=""};
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="N5学习记录备份.json";a.click();URL.revokeObjectURL(a.href)}
+let vocabPage=1;const VOCAB_PAGE_SIZE=100;
+function renderV(resetPage=true){if(resetPage)vocabPage=1;let term=$("vSearch").value.trim().toLowerCase(),cat=$("vCat").value;let arr=V.filter(x=>(cat==="all"||x[3]===cat)&&x.join(" ").toLowerCase().includes(term));let shown=arr.slice(0,vocabPage*VOCAB_PAGE_SIZE);$("vCount").textContent=`当前词库 ${V.length} 条 · 符合筛选 ${arr.length} 条`;$("vPageInfo").textContent=`显示 ${shown.length}/${arr.length}`;$("vList").innerHTML=shown.map(x=>`<div class="item"><div style="min-width:0"><b class="japanese">${escapeHTML(x[0])} ${escapeHTML(x[1]||"")}</b><div class="small">${escapeHTML(x[2])} · ${escapeHTML(x[3])}</div></div><button class="alt" data-word-index="${V.indexOf(x)}" aria-label="播放${escapeHTML(x[0])}的日语发音">🔊</button></div>`).join("")||'<div class="muted">没有找到匹配词汇。</div>';$("vMore").classList.toggle("hidden",shown.length>=arr.length);$("vList").querySelectorAll("[data-word-index]").forEach(b=>b.onclick=()=>{const x=V[Number(b.dataset.wordIndex)];if(x)speak(x[0]);});}
+$("vSearch").oninput=()=>renderV(true);$("vCat").onchange=()=>renderV(true);$("vMore").onclick=()=>{vocabPage++;renderV(false)};$("vRandom").onclick=()=>{let x=V[Math.floor(Math.random()*V.length)];speak(x[0]);alert("听到发音后，请尝试写出假名。\n中文释义："+x[2])};
+function renderG(){
+ const cat=$("gCat").value;
+ const arr=G.map((x,i)=>({x,i})).filter(o=>cat==="all"||o.x[0]===cat);
+ $("gList").innerHTML=arr.map(o=>`<div class="item" style="display:block"><div class="row between"><b>${escapeHTML(o.x[0])}：<span class="japanese">${escapeHTML(o.x[1])}</span></b><span class="pill">N5教学整理</span></div><div>${escapeHTML(o.x[2])}</div><div class="japanese" style="color:#405fd0">${escapeHTML(o.x[3])}</div></div>`).join("")||'<div class="muted">这个分类暂时没有条目。</div>';
+}
+let activeGrammarQuiz=null;
+function updateGrammarScore(){const el=$("gScore");if(el&&db&&db.grammarQuiz)el.textContent=`语法测验：${db.grammarQuiz.attempts} 题 · 正确 ${db.grammarQuiz.correct} 题`}
+function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+// 本测验使用原创N5基础题；初级下册/N4或明显超纲项目不进入核心题池。
+const GRAMMAR_QUIZ_EXTRA=[
+{cat:"助词",prompt:"私は毎朝六時（　）起きます。",options:["に","で","を","へ"],answer:0,explain:"表示具体时刻时用「に」：六時に起きます。"},
+{cat:"助词",prompt:"図書館（　）日本語を勉強します。",options:["に","で","を","と"],answer:1,explain:"动作发生的场所用「で」；存在地点才常用「に」。"},
+{cat:"助词",prompt:"机の上（　）本があります。",options:["で","を","に","へ"],answer:2,explain:"存在句中，存在的场所用「に」。"},
+{cat:"助词",prompt:"私は友達（　）映画を見ました。",options:["を","と","に","で"],answer:1,explain:"「友達と」表示和朋友一起做某事。"},
+{cat:"助词",prompt:"毎日、水（　）飲みます。",options:["が","に","を","で"],answer:2,explain:"他动词「飲みます」的动作对象用「を」。"},
+{cat:"助词",prompt:"これは私（　）本です。",options:["は","の","も","が"],answer:1,explain:"「N1のN2」表示所属或修饰关系。"},
+{cat:"助词",prompt:"田中さん（　）学生です。私も学生です。",options:["は","を","で","へ"],answer:0,explain:"「は」提示句子的主题。"},
+{cat:"助词",prompt:"私は猫（　）好きです。",options:["を","で","が","に"],answer:2,explain:"表达喜好时常用「Nが好きです」。"},
+{cat:"助词",prompt:"日曜日（　）デパートへ行きます。",options:["に","を","で","が"],answer:0,explain:"具体日期通常加「に」；部分时间词可省略。"},
+{cat:"助词",prompt:"バス（　）学校へ行きます。",options:["を","で","に","が"],answer:1,explain:"交通工具作为手段时用「で」。"},
+{cat:"助词",prompt:"日本（　）行きます。",options:["を","で","へ","が"],answer:2,explain:"表示移动方向时可用「へ」；「に」也可以。"},
+{cat:"助词",prompt:"パン（　）卵を買いました。",options:["や","を","に","が"],answer:0,explain:"「や」用于非穷尽列举，表示面包、鸡蛋之类。"},
+{cat:"助词",prompt:"月曜日（　）金曜日まで働きます。",options:["まで","から","で","に"],answer:1,explain:"「から～まで」表示从……到……。"},
+{cat:"动词活用",prompt:"「書く」的礼貌体现在肯定形式是：",options:["書きます","書きました","書いて","書かない"],answer:0,explain:"五段动词「書く」变ます形：く→き＋ます。"},
+{cat:"动词活用",prompt:"「食べる」的ます形是：",options:["食べります","食べます","食ます","食べました"],answer:1,explain:"一段动词去掉「る」再加「ます」：食べます。"},
+{cat:"动词活用",prompt:"「行きます」的过去肯定形式是：",options:["行くます","行きません","行きました","行って"],answer:2,explain:"ます形过去肯定：ます→ました。"},
+{cat:"动词活用",prompt:"「飲みます」的过去否定形式是：",options:["飲みませんでした","飲みませんます","飲みましたない","飲んで"],answer:0,explain:"过去否定：ません→ませんでした。"},
+{cat:"动词活用",prompt:"「待つ」的て形是：",options:["待いて","待って","待ちて","待んで"],answer:1,explain:"つ结尾的五段动词，て形为促音便：待って。"},
+{cat:"动词活用",prompt:"「読む」的て形是：",options:["読んで","読って","読みて","読いて"],answer:0,explain:"む结尾的五段动词，て形为拨音便：読んで。"},
+{cat:"动词活用",prompt:"「する」的て形是：",options:["して","すって","しって","すて"],answer:0,explain:"「する」的て形是不规则变化：して。"},
+{cat:"动词活用",prompt:"「来る」的ます形是：",options:["来ます（きます）","来ります","来ます（こます）","来るます"],answer:0,explain:"「来る」是不规则动词，ます形读作「きます」。"},
+{cat:"形容词",prompt:"この店は（　）です。料理がおいしいです。",options:["静か","静かな","静かに","静かで"],answer:0,explain:"な形容词作谓语时直接接「です」：静かです。"},
+{cat:"形容词",prompt:"今日はあまり（　）。",options:["寒いです","寒くないです","寒かったです","寒いでした"],answer:1,explain:"「あまり」常与否定搭配：あまり寒くないです。"},
+{cat:"形容词",prompt:"昨日はとても（　）です。",options:["暑い","暑かった","暑くない","暑くて"],answer:1,explain:"い形容词过去肯定：去「い」加「かった」；暑かったです。"},
+{cat:"形容词",prompt:"この町は静か（　）、きれいです。",options:["くて","で","な","に"],answer:1,explain:"な形容词连接用「で」：静かで、きれいです。"},
+{cat:"句型辨析",prompt:"「ここで写真を撮ってもいいですか。」表示：",options:["禁止拍照","请求许可","邀请拍照","已经拍照"],answer:1,explain:"「Vてもいいですか」用于询问是否允许做某事。"},
+{cat:"句型辨析",prompt:"「ここで食べてはいけません。」表示：",options:["可以吃","请吃","不可以吃","想吃"],answer:2,explain:"「Vてはいけません」表示禁止。"},
+{cat:"句型辨析",prompt:"「いっしょに映画を見ませんか。」表示：",options:["邀请对方一起看电影","询问电影价格","拒绝看电影","说明过去看过电影"],answer:0,explain:"「Vませんか」常用于邀请。"},
+{cat:"句型辨析",prompt:"「少し休みましょう。」表示：",options:["我昨天休息了","一起休息吧","不要休息","正在休息"],answer:1,explain:"「Vましょう」表示提议或号召。"},
+{cat:"句型辨析",prompt:"「名前を書いてください。」表示：",options:["请写名字","名字写完了","不写名字","想写名字"],answer:0,explain:"「Vてください」表示请求对方做某事。"},
+{cat:"句型辨析",prompt:"「私は日本語を勉強しています。」表示：",options:["我正在学习日语","我不学习日语","我昨天学习日语","我想学习日语"],answer:0,explain:"「Vています」在此表示正在进行的动作。"},
+{cat:"句型辨析",prompt:"「雨ですから、出かけません。」表示：",options:["因为下雨，所以不出门","虽然下雨，但出门","下雨以后出门","想要下雨"],answer:0,explain:"「から」表示原因、理由。"},
+{cat:"句型辨析",prompt:"「日本へ行きたいです。」表示：",options:["去过日本","想去日本","不去日本","正在去日本"],answer:1,explain:"「Vたいです」表示说话人的愿望。"},
+{cat:"存在表达",prompt:"教室に学生が（　）。",options:["あります","います","です","します"],answer:1,explain:"人和动物等有生命的存在用「います」。"},
+{cat:"存在表达",prompt:"机の上に本が（　）。",options:["います","あります","行きます","します"],answer:1,explain:"物品等无生命事物的存在用「あります」。"},
+{cat:"指示表达",prompt:"说话人手边的书，应该说：",options:["それ","あれ","これ","どれ"],answer:2,explain:"「これ」指离说话人近的事物。"},
+{cat:"指示表达",prompt:"「この本」中的「この」后面必须接：",options:["动词","名词","助词だけ","句末か"],answer:1,explain:"「この／その／あの／どの」后面接名词。"},
+{cat:"数量与时间",prompt:"「りんごを三つ買いました。」中的「三つ」表示：",options:["三个人","三本","三个（一般物品）","三次"],answer:2,explain:"「～つ」是常见的和语通用数量表达。"},
+{cat:"数量与时间",prompt:"「一週間に二回」表示：",options:["两周一次","一周两次","两周两次","一周两天"],answer:1,explain:"「一週間に～回」表示每周……次。"},
+{cat:"数量与时间",prompt:"「今、何時ですか。」的回答可以是：",options:["七時半です","七時にです","七時をです","七時でです"],answer:0,explain:"报时直接说「七時半です」；「に」用于句中具体时间点。"},
+{cat:"句子理解",prompt:"「日曜日は友達と公園へ行きます。」最自然的中文意思是：",options:["星期天和朋友去公园","星期天朋友从公园来","朋友每天在公园","星期天不去公园"],answer:0,explain:"「友達と」表示和朋友一起，「公園へ行きます」表示去公园。"},
+{cat:"句子理解",prompt:"「これは日本語の辞書です。」中的「日本語の」修饰：",options:["これ","辞書","です","これは"],answer:1,explain:"「N1のN2」中，前面的名词修饰后面的名词。"},
+{cat:"句子理解",prompt:"「昨日、テレビを見ませんでした。」表示：",options:["昨天看电视了","昨天没看电视","今天没看电视","明天看电视"],answer:1,explain:"「ませんでした」是礼貌体过去否定。"}
+];
+function grammarCorePool(){const cat=$("gCat").value;const pool=GRAMMAR_QUIZ_EXTRA.filter(q=>cat==="all"||q.cat===cat).map(q=>({...q,kind:"applied"}));const skip=OUT_OF_N5_GRAMMAR;G.forEach((x,i)=>{if(skip.test(x[1]+x[0]))return;if(cat!=="all"&&x[0]!==cat)return;const meanings=[...new Set(G.filter((y,j)=>j!==i&&y[2]!==x[2]).map(y=>y[2]))];if(meanings.length<3)return;let opts=shuffle([x[2],...shuffle(meanings).slice(0,3)]);pool.push({cat:x[0],prompt:`句型「${x[1]}」主要表示什么？`,options:opts,answer:opts.indexOf(x[2]),explain:`${x[2]}。例句：${x[3]}`,kind:"pattern",grammarIndex:i});});return pool;}
+function startGrammarQuiz(reviewItem=null){const pool=grammarCorePool();if(!pool.length){$("gQuizArea").classList.remove("hidden");$("gQuizArea").innerHTML='<div class="feedback info">这个分类暂时没有测验题，请切换分类。</div>';return;}let q=null;if(reviewItem&&reviewItem.grammarQuestion)q={...reviewItem.grammarQuestion};else if(reviewItem&&Number.isInteger(reviewItem.grammarIndex))q=pool.find(x=>x.grammarIndex===reviewItem.grammarIndex)||null;if(!q)q=pool[Math.floor(Math.random()*pool.length)];if(pool.length>1&&activeGrammarQuiz&&q.prompt===activeGrammarQuiz.prompt&&!reviewItem)q=pool.find(x=>x.prompt!==activeGrammarQuiz.prompt)||q;activeGrammarQuiz={...q,answered:false};const area=$("gQuizArea");area.classList.remove("hidden");area.innerHTML=`<div class="row between"><b>语法练习 · ${escapeHTML(q.cat)}</b><span class="pill">${q.kind==="applied"?"应用题":"句型辨析"}</span></div><div class="prompt" style="font-size:19px;margin:12px 0"><span class="japanese">${escapeHTML(q.prompt)}</span></div><div id="gOptions">${q.options.map((o,i)=>`<button type="button" class="choice" data-g-answer="${i}">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div><div id="gQuizResult" aria-live="polite"></div><div class="row" style="margin-top:10px"><button type="button" class="alt" id="gNext" disabled>下一题</button><button type="button" class="gray" id="gShowAnswer">查看解析</button></div>`;area.querySelectorAll("[data-g-answer]").forEach(b=>b.addEventListener("click",()=>answerGrammarQuiz(Number(b.dataset.gAnswer))));$("gNext").onclick=startGrammarQuiz;$("gShowAnswer").onclick=()=>showGrammarExplanation(false);$("gFeedback").innerHTML="";}
+function answerGrammarQuiz(optionIndex){if(!activeGrammarQuiz||activeGrammarQuiz.answered)return;const selected=activeGrammarQuiz.options[optionIndex];if(selected===undefined)return;activeGrammarQuiz.answered=true;const ok=optionIndex===activeGrammarQuiz.answer;db.done++;db.attempts++;db.grammarQuiz.attempts++;if(ok){db.correct++;db.grammarQuiz.correct++;}else{const key=activeGrammarQuiz.grammarIndex!==undefined?`grammar:${activeGrammarQuiz.grammarIndex}`:`gq:${activeGrammarQuiz.cat}:${activeGrammarQuiz.prompt}`;if(!db.wrong.some(w=>w.kind==="语法"&&w.key===key))db.wrong.push({q:activeGrammarQuiz.prompt,a:activeGrammarQuiz.options[activeGrammarQuiz.answer],key,kind:"语法",user:selected,meaning:activeGrammarQuiz.explain,grammarIndex:activeGrammarQuiz.grammarIndex,grammarQuestion:{cat:activeGrammarQuiz.cat,prompt:activeGrammarQuiz.prompt,options:activeGrammarQuiz.options,answer:activeGrammarQuiz.answer,explain:activeGrammarQuiz.explain,kind:activeGrammarQuiz.kind}});}db.history.push({kind:"语法测验",ok,date:new Date().toISOString()});$("gOptions").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(i===activeGrammarQuiz.answer)b.style.background="#dff3e9";else if(i===optionIndex)b.style.background="#fde7e9";});$("gQuizResult").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'回答正确！':'这次没有答对。'}<br><b>正确答案：</b>${escapeHTML(activeGrammarQuiz.options[activeGrammarQuiz.answer])}</div>`;$("gNext").disabled=false;persist();showGrammarExplanation(true);}
+function showGrammarExplanation(){if(!activeGrammarQuiz)return;const result=$("gQuizResult");if(result.querySelector(".grammar-explanation"))return;result.insertAdjacentHTML("beforeend",`<div class="feedback info grammar-explanation"><b>解析</b><br>${escapeHTML(activeGrammarQuiz.explain||"请结合句型接续与例句理解。")}</div>`);if($("gNext"))$("gNext").disabled=false;}
+$("gCat").onchange=()=>{renderG();$("gQuizArea").classList.add("hidden");activeGrammarQuiz=null;};$("gQuiz").addEventListener("click",startGrammarQuiz);$("gQuizAgain").addEventListener("click",startGrammarQuiz);
+function renderWrong(){$("reviewList").innerHTML=db.wrong.length?db.wrong.map((x,i)=>`<div class="item"><div style="min-width:0"><b>${escapeHTML(x.q||"")}</b><div class="small">你的答案：${escapeHTML(x.user||"—")} · 参考：${escapeHTML(x.a||"")}</div><div class="small">${escapeHTML(x.kind||"")}</div></div><button class="alt" data-master="${i}">掌握了</button></div>`).join(""):'<div class="muted">错题本暂时为空。保持练习！</div>';document.querySelectorAll("[data-master]").forEach(b=>b.onclick=()=>{let x=db.wrong.splice(+b.dataset.master,1)[0];db.mastered.push(x.key);persist()})}
+$("reviewStart").onclick=()=>{if(!db.wrong.length)return alert("目前没有待复习错题。");let x=db.wrong[0];if(x.kind==="语法"){document.querySelector('[data-tab="grammar"]').click();$("gCat").value="all";startGrammarQuiz(x);return;}$("lType").value="word";lAnswered=false;$("lSubmit").disabled=false;curL={q:x.q,answers:[x.a],meaning:"错题复习",key:x.key,kind:"review"};document.querySelector('[data-tab="listen"]').click();$("lPrompt").textContent="错题已载入，点击播放。";$("lAnswer").value="";$("lFeedback").innerHTML="";updateMarkButton()};
+function exportData(){try{const blob=new Blob([JSON.stringify(normalizeDB(db),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="N5学习记录备份.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(e){alert("导出失败："+(e.message||e));}}
 $("reviewExport").onclick=exportData;$("exportAll").onclick=exportData;$("reviewClear").onclick=()=>{if(confirm("确定清空错题本？")){db.wrong=[];persist()}};
-$("resetAll").onclick=()=>{if(confirm("确定重置全部本机学习数据？建议先导出备份。")){db={done:0,correct:0,attempts:0,wrong:[],mastered:[],history:[]};persist()}};
-$("importFile").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.wrong)||typeof x.done!=="number")throw 0;db=x;persist();alert("备份导入成功。")}catch{alert("文件格式不正确。")}};r.readAsText(f)};
+$("resetAll").onclick=()=>{if(confirm("确定重置全部本机学习数据？建议先导出备份。")){db=normalizeDB(null);persist()}};
+$("importFile").onchange=e=>{let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=="object"||Array.isArray(x)||!Array.isArray(x.wrong)||!Number.isFinite(Number(x.done)))throw new Error("结构不匹配");db=normalizeDB(x);persist();alert("备份导入成功，学习记录已恢复。");}catch(err){alert("文件格式不正确或内容不完整，原有记录未被替换。"+(err&&err.message?"\n"+err.message:""));}finally{e.target.value="";}};r.onerror=()=>alert("文件读取失败，请重新选择备份文件。");r.readAsText(f)};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main>section.panel").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
 [...new Set(V.map(x=>x[3]))].sort().forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("vCat").appendChild(o)});
 [...new Set(G.map(x=>x[0]))].forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("gCat").appendChild(o)});
@@ -350,7 +473,7 @@ const V_EXTRA = [
 ["あいさつ","挨拶","问候、寒暄","表达"],["あんしん","安心","放心","名词"],["いかが","","怎么样（礼貌）","表达"],["いそぐ","急ぐ","赶快","动词"],["うける","受ける","接受、参加（考试）","动词"],["うごく","動く","动","动词"],["うまい","","好吃、擅长","形容词"],["うん","","嗯（随意）","表达"],["えらぶ","選ぶ","选择","动词"],["おいでになる","","来、去、在（尊敬表达；识别即可）","表达"],["おくれる","遅れる","迟到、晚点","动词"],["おこす","起こす","叫醒","动词"],["おこる","怒る","生气","动词"],["おしいれ","押し入れ","壁橱","生活"],["おと","音","声音","名词"],["おなかがすく","","肚子饿","表达"],["おめでとう","","恭喜","表达"],["おもちゃ","","玩具","生活"],["おもて","表","正面","方位"],["おりる","降りる","下来、下车","动词"],["かいもの","買い物","购物","生活"],["かえる","変える","改变","动词"],["かかる","","花费、需要","动词"],["かぎ","鍵","钥匙","生活"],["かける","","打电话、戴、挂（依语境）","动词"],["かたづける","片付ける","收拾","动词"],["かならず","必ず","一定","副词"],["かぶる","被る","戴（帽子）","动词"],["かみ","髪","头发","身体"],["からい","辛い","辣","形容词"],["きまる","決まる","决定下来","动词"],["きめる","決める","决定","动词"],["きょうかしょ","教科書","教科书","学习"],["きょうみ","興味","兴趣","名词"],["くび","首","脖子","身体"],["くれる","","给我（方向性）","动词"],["けが","怪我","受伤","健康"],["けれど／けれども","","但是、不过","连接词"],["こえ","声","声音","名词"],["こくばん","黒板","黑板","学习"],["こしょう","故障","故障","生活"],["こっち","","这边（口语）","地点"],["こと","","事情（形式名词）","名词"],["このあいだ","この間","前些天","时间"],["ごらんになる","","看（尊敬表达；识别即可）","表达"],["さいきん","最近","最近","时间"],["さがす","探す","寻找","动词"],["さびしい","寂しい","寂寞","形容词"],["さわる","触る","触摸","动词"],["しばらく","","一会儿、暂时","副词"],["しまう","","收起来、做完（补助用法先识别）","动词"],["しょうがつ","正月","新年","文化"],["しょうせつ","小説","小说","文化"],["しんぱい","心配","担心","名词"],["すぎる","過ぎる","经过、超过","动词"],["すてる","捨てる","扔掉","动词"],["それから","","然后、此外","连接词"],["それでは","","那么","表达"],["たいせつ","大切","重要、珍贵","形容词"],["たいへん","大変","辛苦、不得了","形容词"],["たてもの","建物","建筑物","地点"],["たのしむ","楽しむ","享受、乐于","动词"],["ちがう","違う","不同、不对","动词"],["ちかく","近く","附近","地点"],["つかれる","疲れる","疲劳","动词"],["つける","","打开（灯等）、附上","动词"],["つとめる","勤める","工作、任职","动词"],["つれていく","連れて行く","带（某人）去","动词"],["ていねい","丁寧","有礼貌、仔细","形容词"],["てつだう","手伝う","帮忙","动词"],["とおる","通る","通过","动词"],["とくに","特に","特别","副词"],["とても","","非常","副词"],["なおす","直す","修理、改正","动词"],["なくす","","弄丢","动词"],["なくなる","","消失、没有了","动词"],["ならう","習う","学习（向人学）","动词"],["にぎやか","賑やか","热闹","形容词"],["ぬぐ","脱ぐ","脱（衣服）","动词"],["ねむい","眠い","困倦","形容词"],["のぼる","登る","登、爬","动词"],["はいる","入る","进入","动词"],["はじめ","初め","开始、起初","名词"],["はじめて","初めて","第一次","副词"],["はたらく","働く","工作","动词"],["はなみ","花見","赏花","文化"],["はやく","早く","早些、快些","副词"],["ひく","引く","拉、抽（签）","动词"],["ひっこす","引っ越す","搬家","动词"],["ひつよう","必要","必要","形容词"],["ふえる","増える","增加","动词"],["ふとる","太る","变胖","动词"],["ほかに","","另外","副词"],["ほとんど","","几乎","副词"],["まにあう","間に合う","赶得上","动词"],["むかえる","迎える","迎接","动词"],["むり","無理","勉强、不可能","名词"],["めずらしい","珍しい","稀奇","形容词"],["やくそく","約束","约定","名词"],["やくにたつ","役に立つ","有用","表达"],["やめる","止める","停止、辞职","动词"],["ゆうがた","夕方","傍晚","时间"],["ゆれる","揺れる","摇晃","动词"],["よてい","予定","计划","名词"],["よろしい","","可以、好（礼貌）","表达"],["わらう","笑う","笑","动词"]
 ];
 const vSeen=new Set(V.map(x=>x[0]+"|"+x[2]));
-V_EXTRA.forEach(x=>{if(!vSeen.has(x[0]+"|"+x[2]))V.push(x)});
+V_EXTRA.forEach(x=>{if(!["おいでになる","ごらんになる"].includes(x[0])&&!vSeen.has(x[0]+"|"+x[2]))V.push(x)});
 const G_EXTRA = [
 ["指示代词","これ／それ／あれ／どれ","这个／那个／哪个（独立使用）","これは本です。どれがあなたの本ですか。"],
 ["连体指示词","この／その／あの／どの＋N","这个／那个／哪个＋名词","この本はおもしろいです。"],
@@ -406,22 +529,53 @@ const G_EXTRA = [
 ];
 const gSeen=new Set(G.map(x=>x[0]+"|"+x[1]));
 G_EXTRA.forEach(x=>{if(!gSeen.has(x[0]+"|"+x[1]))G.push(x)});
+// 严格锁定初级上册/N5核心范围；明显属于下册/N4或更高阶段的项目不进入本库主列表与核心测验。
+const OUT_OF_N5_GRAMMAR=/たことがあります|ことができます|ほど～ない|すぎる|N だ／N じゃない|Vません／Vない（识别）|～が／けれども|授受表达/;
+for(let i=G.length-1;i>=0;i--){if(OUT_OF_N5_GRAMMAR.test(G[i][0]+" "+G[i][1]))G.splice(i,1)}
+
+// ===== 扩充教材场景词汇：均为独立整理的基础日语词条，不复制教材课文 =====
+const V_EXTRA2=[
+["あいだ","間","期间、中间","时间"],["あかるい","明るい","明亮的、开朗的","形容词"],["あさって","明後日","后天","时间"],["あずける","預ける","寄存、托付","动词"],["あつまる","集まる","集合","动词"],["あつめる","集める","收集","动词"],["あぶら","油","油","饮食"],["いがい","以外","以外","名词"],["いけん","意見","意见","名词"],["いし","石","石头","自然"],["いちど","一度","一次","数量"],["いなか","田舎","乡下","地点"],["いとこ","従兄弟","堂/表兄弟姐妹","家庭"],["うけつけ","受付","接待处","地点"],["うし","牛","牛","动物"],["うそ","嘘","谎言","名词"],["うで","腕","手臂","身体"],["うま","馬","马","动物"],["うりば","売り場","柜台、销售区","地点"],["うんてん","運転","驾驶","交通"],
+["うんどう","運動","运动","运动"],["えんぴつ","鉛筆","铅笔","学习"],["おくじょう","屋上","屋顶","地点"],["おくりもの","贈り物","礼物","生活"],["おさきに","お先に","我先走了","表达"],["おじぎ","お辞儀","鞠躬","文化"],["おつり","お釣り","找零","购物"],["おととし","一昨年","前年","时间"],["おみやげ","お土産","土特产、伴手礼","生活"],["おや","親","父母","家庭"],["おれい","お礼","感谢、谢礼","表达"],["おんせん","温泉","温泉","地点"],["かいぎ","会議","会议","工作"],["かいさつ","改札","检票口","交通"],["かいわ","会話","会话","学习"],["かがみ","鏡","镜子","生活"],["かしゅ","歌手","歌手","职业"],["かたち","形","形状","名词"],["かつ","勝つ","获胜","动词"],["かど","角","拐角","地点"],
+["かのじょ","彼女","她、女朋友","代词"],["かよう","通う","往返、上学/上班","动词"],["かわく","乾く","干燥","动词"],["かんがえる","考える","思考","动词"],["かんたん","簡単","简单","形容词"],["きおん","気温","气温","天气"],["きかい","機会","机会","名词"],["きけん","危険","危险","形容词"],["きこえる","聞こえる","听得见","动词"],["きそく","規則","规则","名词"],["きぶん","気分","心情、身体状况","名词"],["きもち","気持ち","心情、感受","名词"],["きもの","着物","和服","衣物"],["きゃく","客","客人","名词"],["きゅうこう","急行","快车","交通"],["きゅうけい","休憩","休息","生活"],["きゅうり","胡瓜","黄瓜","饮食"],["きんじょ","近所","附近、邻里","地点"],["くうこう","空港","机场","交通"],["くうき","空気","空气","自然"],
+["くさ","草","草","自然"],["くもる","曇る","转阴","天气"],["けいかく","計画","计划","名词"],["けいさつ","警察","警察","职业"],["けしき","景色","景色","自然"],["けっこんしき","結婚式","婚礼","生活"],["けんがく","見学","参观学习","学习"],["けんこう","健康","健康","健康"],["けんぶつ","見物","游览、参观","生活"],["こうつう","交通","交通","交通"],["こうむいん","公務員","公务员","职业"],["こくさい","国際","国际","名词"],["こしょうする","故障する","发生故障","动词"],["こむ","込む","拥挤","动词"],["ごみ","ごみ","垃圾","生活"],["ごみばこ","ごみ箱","垃圾桶","生活"],["さいご","最後","最后","时间"],["さいしょ","最初","最初","时间"],["さか","坂","坡道","地点"],["さきに","先に","先、提前","副词"],
+["さくら","桜","樱花","自然"],["さしみ","刺身","生鱼片","饮食"],["さつえい","撮影","拍摄","文化"],["さんか","参加","参加","动词"],["しあい","試合","比赛","运动"],["しおからい","塩辛い","咸的","形容词"],["しかた","仕方","方法","名词"],["しけん","試験","考试","学习"],["しぜん","自然","自然","自然"],["したぎ","下着","内衣","衣物"],["しつれい","失礼","失礼","表达"],["しなもの","品物","物品","购物"],["しま","島","岛","自然"],["しゃいん","社員","公司职员","职业"],["しゃちょう","社長","社长","职业"],["しゅうまつ","週末","周末","时间"],["しゅみ","趣味","爱好","名词"],["しょうがっこう","小学校","小学","教育"],["しょうがくせい","小学生","小学生","教育"],["しょうひん","商品","商品","购物"],
+["しょうらい","将来","将来","时间"],["しょくじ","食事","吃饭、餐食","饮食"],["しょくひん","食品","食品","饮食"],["しょくぶつ","植物","植物","自然"],["しんごう","信号","信号灯","交通"],["しんせつ","親切","亲切","形容词"],["しんぱいする","心配する","担心","动词"],["すいえい","水泳","游泳","运动"],["すいどう","水道","自来水","生活"],["すきやき","すき焼き","寿喜烧","饮食"],["すてき","素敵","极好、漂亮","形容词"],["すばらしい","素晴らしい","极好的","形容词"],["せいかつ","生活","生活","名词"],["せき","席","座位","地点"],["せつめい","説明","说明","名词"],["せんもん","専門","专业","学习"],["そうだん","相談","商量、咨询","名词"],["そつぎょう","卒業","毕业","学习"],["たいしかん","大使館","大使馆","地点"],["たいふう","台風","台风","天气"],
+["たおれる","倒れる","倒下","动词"],["たしか","確か","确实、大概","副词"],["たすかる","助かる","得到帮助、脱险","动词"],["たて","縦","纵向","方位"],["たのしみ","楽しみ","期待、乐趣","名词"],["たまに","偶に","偶尔","副词"],["ちかごろ","近頃","近来","时间"],["ちこく","遅刻","迟到","名词"],["ちゅうい","注意","注意","名词"],["ちゅうがっこう","中学校","中学","教育"],["ちゅうがくせい","中学生","中学生","教育"],["ちゅうしょく","昼食","午餐","饮食"],["ちょうし","調子","状态","名词"],["つうがく","通学","上学","学习"],["つうきん","通勤","通勤","工作"],["つごう","都合","方便、情况","名词"],["つづく","続く","继续","动词"],["つづける","続ける","继续做","动词"],["つまらない","詰まらない","无聊","形容词"],["つめ","爪","指甲","身体"],
+["ていきゅうび","定休日","定休日","时间"],["てぶくろ","手袋","手套","衣物"],["てんきよほう","天気予報","天气预报","天气"],["でんきや","電気屋","电器店","地点"],["でんち","電池","电池","生活"],["でんとう","伝統","传统","文化"],["とうきょう","東京","东京","地点"],["とうふ","豆腐","豆腐","饮食"],["とくい","得意","擅长","形容词"],["としうえ","年上","年长","关系"],["としした","年下","年幼","关系"],["とちゅう","途中","途中","地点"],["とまる","泊まる","住宿","动词"],["とりにく","鶏肉","鸡肉","饮食"],["なおる","治る","痊愈","动词"],["なかよし","仲良し","好朋友","关系"],["なみ","波","波浪","自然"],["におい","匂い","气味","名词"],["にがい","苦い","苦的","形容词"],["にっき","日記","日记","学习"],
+["にゅうがく","入学","入学","教育"],["にんぎょう","人形","人偶","文化"],["ねだん","値段","价格","购物"],["ねつ","熱","发烧、热度","健康"],["ねむる","眠る","睡眠","动词"],["のこる","残る","剩下","动词"],["のりば","乗り場","乘车处","交通"],["のりもの","乗り物","交通工具","交通"],["はこぶ","運ぶ","搬运","动词"],["はじめる","始める","开始（他动）","动词"],["はずかしい","恥ずかしい","害羞","形容词"],["はつおん","発音","发音","语言"],["はなび","花火","烟花","文化"],["はなや","花屋","花店","地点"],["はらう","払う","支付","动词"],["はんたい","反対","反对、相反","名词"],["ひえる","冷える","变冷","动词"],["ひさしぶり","久しぶり","好久不见","表达"],["ひっこし","引っ越し","搬家","生活"],["ひつじ","羊","羊","动物"],
+["ひとりぐらし","一人暮らし","独居","生活"],["ひろう","拾う","捡起","动词"],["ふうけい","風景","风景","自然"],["ふくざつ","複雑","复杂","形容词"],["ふしぎ","不思議","不可思议","形容词"],["ふね","船","船","交通"],["ふべん","不便","不方便","形容词"],["ふゆやすみ","冬休み","寒假","时间"],["へんじ","返事","答复","名词"],["べんとうや","弁当屋","便当店","地点"],["ほうそう","放送","广播","名词"],["ほかの","他の","其他的","连体词"],["ほね","骨","骨头","身体"],["まじめ","真面目","认真","形容词"],["まちあわせ","待ち合わせ","碰面、约会","生活"],["まつり","祭り","节日、祭典","文化"],["まんがか","漫画家","漫画家","职业"],["みかん","蜜柑","橘子","饮食"],["みずうみ","湖","湖","自然"],["みそしる","味噌汁","味噌汤","饮食"],
+["みつける","見つける","找到","动词"],["みなと","港","港口","地点"],["むかし","昔","从前","时间"],["むし","虫","虫子","动物"],["むしあつい","蒸し暑い","闷热","天气"],["むすこ","息子","儿子","家庭"],["むすめ","娘","女儿","家庭"],["むだ","無駄","浪费","形容词"],["もうすぐ","もうすぐ","马上、很快","副词"],["もえる","燃える","燃烧","动词"],["もどる","戻る","返回","动词"],["やく","焼く","烤、烧","动词"],["やける","焼ける","烤好、晒黑","动词"],["やちん","家賃","房租","生活"],["やっと","やっと","终于","副词"],["やね","屋根","屋顶","生活"],["ゆうびん","郵便","邮政","生活"],["ゆび","指","手指","身体"],["ゆびわ","指輪","戒指","衣物"],["よしゅう","予習","预习","学习"],
+["よやく","予約","预约","生活"],["りゆう","理由","理由","名词"],["りょう","寮","宿舍","地点"],["りょうがえ","両替","兑换","购物"],["りょうほう","両方","双方、两边","名词"],["りょかん","旅館","日式旅馆","地点"],["れんらく","連絡","联系","名词"],["ろうか","廊下","走廊","地点"],["わかもの","若者","年轻人","名词"],["わすれもの","忘れ物","遗忘物品","生活"]
+];
+const vocabKeySet=new Set(V.map(x=>x[0]+"|"+x[2]));V_EXTRA2.forEach(x=>{const k=x[0]+"|"+x[2];if(!vocabKeySet.has(k)){V.push(x);vocabKeySet.add(k)}});
+const SENT_EXTRA=[
+["これは日本語の教科書です。","これはにほんごのきょうかしょです。","基础"],["あの人は私の先生です。","あのひとはわたしのせんせいです。","基础"],["駅はどこですか。","えきはどこですか。","基础"],["このかばんはいくらですか。","このかばんはいくらですか。","基础"],["毎晩、十一時に寝ます。","まいばん、じゅういちじにねます。","基础"],["日曜日は家でゆっくり休みます。","にちようびはいえでゆっくりやすみます。","基础"],["父は会社員で、母は先生です。","ちちはかいしゃいんで、はははせんせいです。","进阶"],["駅の前に銀行があります。","えきのまえにぎんこうがあります。","进阶"],["私は毎朝パンと卵を食べます。","わたしはまいあさぱんとたまごをたべます。","进阶"],["昨日は忙しくありませんでした。","きのうはいそがしくありませんでした。","进阶"],["この町は静かで、きれいです。","このまちはしずかで、きれいです。","进阶"],["友達に日本語の本を貸しました。","ともだちににほんごのほんをかしました。","进阶"],["窓を開けてください。","まどをあけてください。","进阶"],["ここに座ってもいいですか。","ここにすわってもいいですか。","进阶"],["毎週、三回テニスをします。","まいしゅう、さんかいてにすをします。","进阶"],["昨日、母とデパートへ行きました。","きのう、ははとでぱーとへいきました。","进阶"],["日本の食べ物はおいしいです。","にほんのたべものはおいしいです。","进阶"],["雨が降っていますから、傘を持って行きます。","あめがふっていますから、かさをもっていきます。","综合"],["この道をまっすぐ行ってください。","このみちをまっすぐいってください。","综合"],["私はコーヒーよりお茶が好きです。","わたしはこーひーよりおちゃがすきです。","综合"],["昨日、図書館で本を三冊借りました。","きのう、としょかんでほんをさんさつかりました。","综合"],["宿題をしてから、テレビを見ます。","しゅくだいをしてから、てれびをみます。","综合"],["日曜日に友達の家へ遊びに行きます。","にちようびにともだちのいえへあそびにいきます。","综合"],["この料理はあまり辛くありません。","このりょうりはあまりからくありません。","综合"],["駅まで歩いて十分ぐらいです。","えきまであるいてじゅっぷんぐらいです。","综合"],["日本語で手紙を書きました。","にほんごでてがみをかきました。","综合"],["妹は部屋で音楽を聞いています。","いもうとはへやでおんがくをきいています。","综合"],["今日は友達と映画を見に行きます。","きょうはともだちとえいがをみにいきます。","综合"],["この店は駅から近いです。","このみせはえきからちかいです。","进阶"]
+];SENT_EXTRA.forEach(x=>SENT.push(x));
+const DIALOG_EXTRA=[
+["A：すみません、駅はどこですか。B：あの信号の右です。","A：すみません、えきはどこですか。B：あのしんごうのみぎです。"],["A：このりんごはいくらですか。B：一つ百円です。","A：このりんごはいくらですか。B：ひとつひゃくえんです。"],["A：何時に帰りますか。B：六時ごろ帰ります。","A：なんじにかえりますか。B：ろくじごろかえります。"],["A：日曜日、何をしますか。B：友達とテニスをします。","A：にちようび、なにをしますか。B：ともだちとてにすをします。"],["A：窓を開けてもいいですか。B：はい、どうぞ。","A：まどをあけてもいいですか。B：はい、どうぞ。"],["A：コーヒーを飲みませんか。B：いいですね。","A：こーひーをのみませんか。B：いいですね。"],["A：昨日、何を食べましたか。B：ラーメンを食べました。","A：きのう、なにをたべましたか。B：らーめんをたべました。"],["A：この近くに郵便局がありますか。B：はい、銀行の隣にあります。","A：このちかくにゆうびんきょくがありますか。B：はい、ぎんこうのとなりにあります。"],["A：何人家族ですか。B：四人家族です。","A：なんにんかぞくですか。B：よにんかぞくです。"],["A：日本語は難しいですか。B：少し難しいですが、おもしろいです。","A：にほんごはむずかしいですか。B：すこしむずかしいですが、おもしろいです。"],["A：ここで写真を撮ってもいいですか。B：すみません、いけません。","A：ここでしゃしんをとってもいいですか。B：すみません、いけません。"],["A：週末は何をしましたか。B：家で本を読みました。","A：しゅうまつはなにをしましたか。B：いえでほんをよみました。"]
+];DIALOG_EXTRA.forEach(x=>DIALOG.push(x));
+const READ_EXTRA=[
+["私は林です。中国人です。今、日本語学校で勉強しています。毎朝、電車で学校へ行きます。","林さんは何で学校へ行きますか。",["バス","電車","自転車"],1],["田中さんの家族は四人です。お父さんとお母さんと妹がいます。妹は高校生です。","田中さんの家族は何人ですか。",["三人","四人","五人"],1],["きょうは土曜日です。朝、部屋を掃除しました。それから、スーパーで野菜と肉を買いました。","スーパーで何を買いましたか。",["本と雑誌","野菜と肉","服と靴"],1],["私の町は小さいですが、とても静かです。駅の近くに公園があります。公園には大きい木がたくさんあります。","公園はどこにありますか。",["駅の近く","学校の中","家の後ろ"],0],["山田さんは毎朝七時に起きます。朝ご飯を食べてから、新聞を読みます。八時に会社へ行きます。","山田さんは朝ご飯の後で何をしますか。",["新聞を読みます","会社へ行きます","寝ます"],0],["日曜日、私は母とデパートへ行きました。母は靴を買いました。私は本を二冊買いました。","私は何を買いましたか。",["靴を一足","本を二冊","服を二枚"],1],["きのうはとても寒かったです。私は外へ行きませんでした。家で音楽を聞いて、晩ご飯を作りました。","昨日、私はどうしましたか。",["外で遊びました","家で過ごしました","学校へ行きました"],1],["私の部屋には机とベッドがあります。机の上にパソコンがあります。窓のそばに小さい本棚があります。","パソコンはどこにありますか。",["ベッドの下","机の上","本棚の中"],1],["駅から学校まで歩いて十五分です。バスで行くと五分です。でも、私は毎日歩いて行きます。","歩いて学校まで何分かかりますか。",["五分","十分","十五分"],2],["小野さんは日本料理が好きです。特にすしが好きです。毎月一回、友達とすしを食べに行きます。","小野さんは何が特に好きですか。",["すし","パン","肉"],0],["明日は友達の誕生日です。私はプレゼントを買いました。午後、友達の家へ行きます。","私は明日何をしますか。",["友達の家へ行きます","学校で勉強します","買い物をします"],0],["この店は午前九時から午後八時までです。日曜日も開いています。私は土曜日に買い物をします。","この店は何時に閉まりますか。",["午後六時","午後七時","午後八時"],2]
+];READ_EXTRA.forEach(x=>READ.push(x));
+const WR_EXTRA=[
+["那个人是我的日语老师。","あの人／私の／日本語の先生","あの人は私の日本語の先生です。"],["车站前面有一家银行。","駅の前／銀行／あります","駅の前に銀行があります。"],["我昨天没有看电视。","昨日／テレビ／見ませんでした","昨日、テレビを見ませんでした。"],["请把窗户打开。","窓／開けてください","窓を開けてください。"],["我可以在这里坐吗？","ここ／座ってもいいですか","ここに座ってもいいですか。"],["我和朋友一起吃了午饭。","友達と／昼ご飯／食べました","友達と昼ご飯を食べました。"],["这个房间又宽敞又明亮。","この部屋／広い／明るい","この部屋は広くて明るいです。"],["我每周去三次图书馆。","一週間に／三回／図書館へ行きます","一週間に三回図書館へ行きます。"],["因为今天很忙，所以不去。","今日は忙しいですから／行きません","今日は忙しいですから、行きません。"],["请再慢一点说。","もう少し／ゆっくり／話してください","もう少しゆっくり話してください。"],["昨天我向朋友借了书。","昨日／友達に／本を借りました","昨日、友達に本を借りました。"],["妹妹正在房间里听音乐。","妹／部屋で／音楽を聞いています","妹は部屋で音楽を聞いています。"],["我想去日本看樱花。","日本へ／桜を見に／行きたいです","日本へ桜を見に行きたいです。"],["这家店比那家店便宜。","この店／あの店より／安いです","この店はあの店より安いです。"],["请在这里写地址。","ここに／住所を／書いてください","ここに住所を書いてください。"],["从九点到五点工作。","九時から／五時まで／働きます","九時から五時まで働きます。"],["我喜欢猫，不太喜欢狗。","猫が好き／犬はあまり好きではありません","猫が好きです。犬はあまり好きではありません。"],["桌子上有三本书。","机の上／本が三冊／あります","机の上に本が三冊あります。"],["请不要在这里吸烟。","ここで／たばこを吸ってはいけません","ここでたばこを吸ってはいけません。"],["吃完饭以后学习日语。","ご飯を食べてから／日本語を勉強します","ご飯を食べてから日本語を勉強します。"]
+];WR_EXTRA.forEach(x=>WR.push(x));
 
 // 词汇与语法库统计信息，避免将教学整理误称为官方固定清单。
 const vocabIntro=document.querySelector('#vocab .muted');
-if(vocabIntro) vocabIntro.textContent=`当前收录 ${V.length} 条教学词汇（含常见读音、汉字及主题分类）。JLPT官方不公布唯一固定词表；本库按主流N5教材与考试常见范围持续整理，个别边界词会标注为识别或拓展。`;
+if(vocabIntro) vocabIntro.textContent=`当前收录 ${V.length} 条教学词汇（含假名、汉字、释义和主题分类）。以初级上册常见生活场景为主线，辅以N5基础词汇；少数生活拓展词不代表官方N5固定词表。`;
 const grammarIntro=document.querySelector('#grammar .muted');
-if(grammarIntro) grammarIntro.textContent=`当前整理 ${G.length} 条语法与句型项目。不同教材对N5边界略有差异；本库优先训练常见N5基础表达，拓展或识别项目会在说明中标明。`;
+if(grammarIntro) grammarIntro.textContent=`当前整理 ${G.length} 条语法与句型项目，另有 ${GRAMMAR_QUIZ_EXTRA.length} 道原创应用题。不同教材对N5边界略有差异；本库核心测验仅训练初级上册/N5基础表达，拓展项目不混入核心题池。`;
 
 // 兼容旧记录结构；接口地址和模型名可保存，密钥不保存。
-const aiCfg=JSON.parse(localStorage.getItem("n5_ai_cfg")||'{}');
+let aiCfg={};try{aiCfg=JSON.parse(localStorage.getItem("n5_ai_cfg")||'{}')||{};}catch(e){console.warn("AI设置读取失败：",e);}
 if(aiCfg.endpoint)$("aiEndpoint").value=aiCfg.endpoint;
 if(aiCfg.model)$("aiModel").value=aiCfg.model;
 $("aiSave").onclick=()=>{
  const endpoint=$("aiEndpoint").value.trim(),model=$("aiModel").value.trim();
  if(!/^https?:\/\//i.test(endpoint)||!model)return $("aiStatus").textContent="请检查接口地址和模型名称。";
- localStorage.setItem("n5_ai_cfg",JSON.stringify({endpoint,model}));
- $("aiStatus").textContent="接口地址与模型已保存在本机；密钥不会保存。";
+ try{localStorage.setItem("n5_ai_cfg",JSON.stringify({endpoint,model}));$("aiStatus").textContent="接口地址与模型已保存在本机；密钥不会保存。";}catch(e){$("aiStatus").textContent="浏览器不允许保存设置；本次页面仍可使用。";}
 };
 $("aiKey").addEventListener("input",()=>{$("aiStatus").textContent=$("aiKey").value.trim()?"已填写密钥（仅当前页面有效）":"尚未配置密钥"});
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -469,6 +623,8 @@ $("sAI").onclick=async()=>{
 // 更新筛选选项，保留“全部”。
 [...new Set(V.map(x=>x[3]))].sort().forEach(c=>{if(![...$("vCat").options].some(o=>o.value===c)){let o=document.createElement("option");o.value=c;o.textContent=c;$("vCat").appendChild(o)}});
 [...new Set(G.map(x=>x[0]))].sort().forEach(c=>{if(![...$("gCat").options].some(o=>o.value===c)){let o=document.createElement("option");o.value=c;o.textContent=c;$("gCat").appendChild(o)}});
+["助词","动词活用","形容词","句型辨析","存在表达","指示表达","数量与时间","句子理解"].forEach(c=>{if(![...$("gCat").options].some(o=>o.value===c)){let o=document.createElement("option");o.value=c;o.textContent="测验："+c;$("gCat").appendChild(o)}});
 
-stats();renderWrong();pickL();loadS();loadR();loadW();renderV();renderG();
+stats();renderWrong();renderUncertain();pickL();loadS();loadR();loadW();renderV();renderG();
+try{$("systemHealth").textContent=`模块检查完成：词汇 ${V.length} 条｜语法 ${G.length} 项｜语法应用题 ${GRAMMAR_QUIZ_EXTRA.length} 道｜听力句子 ${SENT.length} 条｜短对话 ${DIALOG.length} 组｜阅读 ${READ.length} 篇｜写作 ${WR.length} 题。`;}catch(e){console.warn("模块统计显示失败",e)}
 </script></body></html>

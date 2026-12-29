@@ -281,11 +281,17 @@ function norm(s){return s.toLowerCase().replace(/[。、，,！!？?：:「」�
 let jaVoiceCache=[];
 let speechRequestId=0, activeUtterance=null, speechWatchdog=null;
 const speechDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-if(window.speechSynthesis&&window.speechSynthesis.addEventListener){window.speechSynthesis.addEventListener("voiceschanged",()=>{getJapaneseVoices();});}
+function clearSpeechWatchdog(){
+  if(speechWatchdog){clearTimeout(speechWatchdog);speechWatchdog=null;}
+}
+if(window.speechSynthesis){
+  try{window.speechSynthesis.addEventListener("voiceschanged",()=>{getJapaneseVoices();});}catch(e){}
+}
 function getJapaneseVoices(){
-  if(!window.speechSynthesis)return [];
+  const synth=window.speechSynthesis;
+  if(!synth)return [];
   try{
-    const voices=window.speechSynthesis.getVoices()||[];
+    const voices=synth.getVoices()||[];
     jaVoiceCache=voices.filter(v=>/^ja([_-]|$)/i.test(v.lang||""));
   }catch(e){
     console.warn("Unable to read speech voices:",e);
@@ -293,25 +299,108 @@ function getJapaneseVoices(){
   }
   return jaVoiceCache;
 }
-async function waitForJapaneseVoice(timeoutMs=1200){
+async function waitForJapaneseVoice(timeoutMs=1800){
   let voices=getJapaneseVoices();
   if(voices.length)return voices;
   const synth=window.speechSynthesis;
   await new Promise(resolve=>{
-    let settled=false;
-    let timer=null;
+    let settled=false,timer=null;
     const finish=()=>{
       if(settled)return;
       settled=true;
       if(timer)clearTimeout(timer);
-      if(synth.removeEventListener)synth.removeEventListener("voiceschanged",onVoices);
+      try{synth.removeEventListener("voiceschanged",onVoices);}catch(e){}
       resolve();
     };
     const onVoices=()=>finish();
-    if(synth.addEventListener)synth.addEventListener("voiceschanged",onVoices);
+    try{synth.addEventListener("voiceschanged",onVoices);}catch(e){}
     timer=setTimeout(finish,timeoutMs);
   });
   return getJapaneseVoices();
+}
+function chooseJapaneseVoice(voices){
+  return voices.find(v=>/^ja[-_]JP$/i.test(v.lang||""))||
+    voices.find(v=>/japan|日本|google.*ja/i.test((v.name||"")+" "+(v.lang||"")))||voices[0];
+}
+function startJapaneseUtterance(requestId,text,rate,voice,attempt){
+  const synth=window.speechSynthesis;
+  if(requestId!==speechRequestId)return;
+  const u=new SpeechSynthesisUtterance(String(text));
+  let started=false;
+  activeUtterance=u;
+  u.voice=voice;
+  u.lang=voice.lang||"ja-JP";
+  const savedRate=Number(localStorage.getItem("n5rate")||.82);
+  u.rate=Number.isFinite(Number(rate))&&Number(rate)>0?Number(rate):(savedRate>0?savedRate:.82);
+  u.pitch=1;
+  u.volume=1;
+  const isCurrent=()=>requestId===speechRequestId&&activeUtterance===u;
+  const finish=()=>{
+    if(!isCurrent())return;
+    clearSpeechWatchdog();
+    activeUtterance=null;
+  };
+  u.onstart=()=>{
+    if(!isCurrent())return;
+    started=true;
+    clearSpeechWatchdog();
+    const duration=Math.min(60000,Math.max(14000,String(text).length*750+9000));
+    speechWatchdog=setTimeout(()=>{
+      if(!isCurrent())return;
+      console.warn("Japanese TTS stalled after starting; resetting the speech engine.");
+      activeUtterance=null;
+      try{synth.cancel();}catch(e){}
+    },duration);
+  };
+  u.onend=finish;
+  u.onerror=e=>{
+    if(!isCurrent())return;
+    clearSpeechWatchdog();
+    activeUtterance=null;
+    console.warn("Japanese speech synthesis error:",e.error);
+    if(!started&&attempt===0){
+      // A fresh utterance is tried once if Android accepted the request but never started it.
+      try{synth.cancel();}catch(err){}
+      setTimeout(()=>{
+        if(requestId===speechRequestId&&!activeUtterance)
+          startJapaneseUtterance(requestId,text,rate,voice,1);
+      },350);
+    }else if(!started&&attempt===1){
+      alert("日语语音启动失败。请稍等片刻再试；如果持续无声，请检查 Android 的文字转语音服务。");
+    }
+  };
+  try{
+    synth.speak(u);
+    // Detect a request that was accepted by the API but never began speaking.
+    speechWatchdog=setTimeout(()=>{
+      if(!isCurrent()||started)return;
+      console.warn("Japanese TTS did not start; attempting one clean retry.");
+      activeUtterance=null;
+      try{synth.cancel();}catch(e){}
+      if(attempt===0){
+        setTimeout(()=>{
+          if(requestId===speechRequestId&&!activeUtterance)
+            startJapaneseUtterance(requestId,text,rate,voice,1);
+        },400);
+      }else{
+        console.warn("Japanese TTS failed to start after retry.");
+        alert("日语语音暂时无法启动。请稍等片刻再试；如果仍无声音，请检查 Android 的文字转语音服务。");
+      }
+    },6500);
+  }catch(e){
+    if(isCurrent()){
+      clearSpeechWatchdog();
+      activeUtterance=null;
+    }
+    console.error("Unable to start Japanese speech:",e);
+    if(attempt===0&&requestId===speechRequestId){
+      try{synth.cancel();}catch(err){}
+      setTimeout(()=>{
+        if(requestId===speechRequestId&&!activeUtterance)
+          startJapaneseUtterance(requestId,text,rate,voice,1);
+      },400);
+    }
+  }
 }
 async function speak(text,rate){
   const synth=window.speechSynthesis;
@@ -319,14 +408,16 @@ async function speak(text,rate){
     alert("当前浏览器不支持语音合成。请使用最新版 Chrome。");return;
   }
   const requestId=++speechRequestId;
-  if(speechWatchdog){clearTimeout(speechWatchdog);speechWatchdog=null;}
-  // Only cancel when a previous utterance is genuinely active; avoid repeatedly
-  // resetting Android Chrome's TTS bridge between ordinary, completed plays.
-  if(synth.speaking||synth.pending||activeUtterance){
-    try{synth.cancel();}catch(e){console.warn("TTS cancel failed:",e);}
-    activeUtterance=null;
-    await speechDelay(120);
-  }
+  clearSpeechWatchdog();
+  // Invalidate the previous utterance even when Android reports speaking=false.
+  activeUtterance=null;
+  try{
+    synth.cancel();
+    lastSpeechCancelAt=Date.now();
+  }catch(e){console.warn("TTS queue reset failed:",e);}
+  // Give Android Chrome's TTS bridge a short settling interval before enqueuing
+  // a new utterance. A newer click supersedes this request during the wait.
+  await speechDelay(260);
   if(requestId!==speechRequestId)return;
   const voices=await waitForJapaneseVoice();
   if(requestId!==speechRequestId)return;
@@ -334,44 +425,8 @@ async function speak(text,rate){
     alert("没有检测到日语语音，因此已停止播放，避免误用中文发音。\n\n请在安卓系统设置中搜索「文字转语音输出」，确认 Speech Services by Google 已启用并安装日语语音数据。");
     return;
   }
-  const voice=voices.find(v=>/^ja[-_]JP$/i.test(v.lang||""))||
-              voices.find(v=>/japan|日本|google.*ja/i.test((v.name||"")+" "+(v.lang||"")))||voices[0];
-  const u=new SpeechSynthesisUtterance(String(text));
-  activeUtterance=u;
-  u.voice=voice;
-  u.lang=voice.lang||"ja-JP";
-  u.rate=rate||Number(localStorage.getItem("n5rate")||.82);
-  u.pitch=1;
-  u.volume=1;
-  const clearSpeechWatchdog=()=>{if(speechWatchdog){clearTimeout(speechWatchdog);speechWatchdog=null;}};
-  u.onend=()=>{
-    if(requestId!==speechRequestId)return;
-    clearSpeechWatchdog();
-    activeUtterance=null;
-  };
-  u.onerror=e=>{
-    if(requestId!==speechRequestId)return;
-    clearSpeechWatchdog();
-    activeUtterance=null;
-    console.warn("Japanese speech synthesis error:",e.error);
-  };
-  try{
-    synth.speak(u);
-    // Some Android TTS failures never dispatch onend/onerror. Release the page's
-    // stale utterance state and cancel the stuck request after a generous timeout.
-    const timeout=Math.min(45000,Math.max(12000,String(text).length*650+7000));
-    speechWatchdog=setTimeout(()=>{
-      if(requestId!==speechRequestId||activeUtterance!==u)return;
-      console.warn("Japanese TTS timed out; clearing the stalled utterance.");
-      activeUtterance=null;
-      try{synth.cancel();}catch(e){console.warn("TTS timeout recovery failed:",e);}
-    },timeout);
-  }catch(e){
-    activeUtterance=null;
-    clearSpeechWatchdog();
-    console.error("Unable to start Japanese speech:",e);
-    alert("日语语音启动失败。请稍后重试；如果持续失败，可能需要重新启动 Android 语音服务。");
-  }
+  const voice=chooseJapaneseVoice(voices);
+  startJapaneseUtterance(requestId,String(text),rate,voice,0);
 }
 function pickL(){wrongReviewActive=false;currentWrongKey=null;lAnswered=false;$("lSubmit").disabled=false;let type=$("lType").value,level=+$("lLevel").value,arr=type==="word"?V.filter(x=>x[0]&&((level===1?["数字","时间","家庭","地点","饮食","动词","代词","学习"].includes(x[3]):level===2?x[3]!=="抽象":true))).map(x=>({q:x[0],answers:[x[0],x[1]].filter(Boolean),meaning:x[2],key:x[0],kind:"word"})):type==="sentence"?SENT.filter(x=>level===1?x[2]==="基础":level===2?x[2]!=="综合":true).map(x=>({q:x[0],answers:[x[0],x[1]],meaning:"句子听写",key:x[1],kind:"sentence"})):DIALOG.map(x=>({q:x[0],answers:x,meaning:"对话听写",key:x[1],kind:"dialogue"}));if($("lCount").value==="review"){if(db.wrong.length){loadWrongReview(db.wrong[0]);return;}$("lPrompt").textContent="错题本目前为空。";$("lFeedback").innerHTML='<div class="feedback info">目前没有待复习错题。</div>';curL=null;return;}else curL=arr[Math.floor(Math.random()*arr.length)];$("lPrompt").textContent="题目已准备。点击播放，只听不看。";$("lAnswer").value="";$("lFeedback").innerHTML="";$("lNum").textContent="题库随机抽题";updateMarkButton()}
 function playL(rate){if(curL)speak(curL.q,rate)}

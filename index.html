@@ -95,9 +95,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}footer{text-align:cen
 </section>
 
 <section id="review" class="panel hidden">
-<h2>错题与间隔复习</h2><p class="muted">答错的听写、阅读题自动进入错题本。复习后可标记掌握；记录保存在本机浏览器。</p>
-<div class="row"><button class="alt" id="reviewStart">开始复习</button><button class="gray" id="reviewExport">导出记录</button><button class="gray" id="reviewClear">清空错题</button></div><div id="wrongReviewList" class="list" style="margin-top:12px"></div>
-<div class="row" style="margin-top:12px"><select id="reviewStatusFilter"><option value="all">全部已标记项目</option><option value="unmastered">未掌握</option><option value="learning">不熟练</option><option value="mastered">掌握</option></select><button class="alt" id="reviewNextMarked">抽取一项滚动复习</button></div>
+<h2>错题与间隔复习</h2><p class="muted">错题回顾按错题本顺序逐题推进，不会自动跳回普通随机题；答错的听写、阅读题和语法题均可复习。滚动复习只从标记为「掌握」或「不熟练」的知识点中抽取。记录保存在本机浏览器。</p>
+<div class="row"><button class="alt" id="reviewStart">开始复习</button><button class="alt" id="reviewNextWrong">下一道错题</button><button class="gray" id="reviewExport">导出记录</button><button class="gray" id="reviewClear">清空错题</button></div><div id="wrongReviewList" class="list" style="margin-top:12px"></div>
+<div class="row" style="margin-top:12px"><select id="reviewStatusFilter"><option value="all">全部已标记项目</option><option value="learning">不熟练</option><option value="mastered">掌握</option></select><button class="alt" id="reviewNextMarked">抽取一项滚动复习</button></div>
 <div id="markedReviewCurrent" class="feedback info hidden"></div>
 <div id="reviewList" class="list" style="margin-top:12px"></div>
 </section>
@@ -184,14 +184,52 @@ WR.splice(0,WR.length,...WR_NEW);
 const QA=[["お名前は何ですか。","回答：私は＿＿です。"],["大学生ですか。","回答：はい、大学生です。／いいえ、大学生ではありません。"],["日本語の勉強は好きですか。","回答：はい、とても好きです。"],["週末に何をしますか。","回答：週末は本を読みます。"],["どうして日本語を勉強しますか。","回答：日本の文化が好きですから。"],["毎朝何時に起きますか。","回答：毎朝七時に起きます。"]];
 const QA_EXTRA=[["どちらから来ましたか。","回答例：中国から来ました。"],["これは何ですか。","回答例：日本語の本です。"],["この傘はだれのですか。","回答例：私のです。"],["大学はどこにありますか。","回答例：駅の近くにあります。"],["毎朝何時に起きますか。","回答例：六時半に起きます。"],["学校まで何で行きますか。","回答例：電車で行きます。"],["昨日、何をしましたか。","回答例：家で本を読みました。"],["先週の日曜日は忙しかったですか。","回答例：いいえ、忙しくなかったです。"],["好きな食べ物は何ですか。","回答例：ラーメンが好きです。"],["日本の料理はどうですか。","回答例：おいしいです。"],["この店はどんな店ですか。","回答例：静かな店です。"],["りんごをいくつ買いますか。","回答例：三つ買います。"],["この本はいくらですか。","回答例：千円です。"],["コーヒーとお茶と、どちらがいいですか。","回答例：お茶をお願いします。"],["今、何をしていますか。","回答例：日本語を勉強しています。"],["ここで写真を撮ってもいいですか。","回答例：はい、いいですよ。"],["ここでたばこを吸ってもいいですか。","回答例：いいえ、いけません。"],["一緒に昼ご飯を食べませんか。","回答例：ええ、食べましょう。"],["どうして今日は早く帰りますか。","回答例：用事がありますから。"],["週末、どこへ行きたいですか。","回答例：公園へ行きたいです。"],["部屋に何がありますか。","回答例：机とベッドがあります。"],["家にだれがいますか。","回答例：母がいます。"],["日本語は難しいですか。","回答例：少し難しいですが、おもしろいです。"],["毎日、何時間日本語を勉強しますか。","回答例：毎日一時間勉強します。"],["昨日の天気はどうでしたか。","回答例：晴れでした。"],["今朝、朝ご飯を食べましたか。","回答例：はい、パンを食べました。"],["何で学校へ行きますか。","回答例：自転車で行きます。"],["どんな音楽が好きですか。","回答例：日本の音楽が好きです。"],["もう宿題をしましたか。","回答例：はい、もうしました。"],["明日、何をしますか。","回答例：友達と買い物をします。"]];
 QA.push(...QA_EXTRA);
-const DEFAULT_DB={done:0,correct:0,attempts:0,wrong:[],mastered:[],history:[],uncertain:[],itemStatus:{},grammarQuiz:{attempts:0,correct:0}};
+const DEFAULT_DB={done:0,correct:0,attempts:0,wrong:[],mastered:[],history:[],uncertain:[],itemStatus:{},progress:{speak:{shadow:0,qa:0},write:0,grammar:{}},grammarQuiz:{attempts:0,correct:0}};
 function normalizeDB(raw){
  const x=raw&&typeof raw==="object"&&!Array.isArray(raw)?raw:{};
- return {...DEFAULT_DB,...x,done:Number.isFinite(+x.done)&&+x.done>=0?Math.floor(+x.done):0,correct:Number.isFinite(+x.correct)&&+x.correct>=0?Math.floor(+x.correct):0,attempts:Number.isFinite(+x.attempts)&&+x.attempts>=0?Math.floor(+x.attempts):0,wrong:Array.isArray(x.wrong)?x.wrong.filter(v=>v&&typeof v==="object"):[],mastered:Array.isArray(x.mastered)?x.mastered:[],history:Array.isArray(x.history)?x.history:[],uncertain:Array.isArray(x.uncertain)?x.uncertain.filter(v=>v&&typeof v==="object"):[],itemStatus:x.itemStatus&&typeof x.itemStatus==="object"&&!Array.isArray(x.itemStatus)?Object.fromEntries(Object.entries(x.itemStatus).filter(([k,v])=>/^(v|g|sent|qa|dialog|read|write):\d+$/.test(k)&&["unmastered","learning","mastered"].includes(v))):{},grammarQuiz:{attempts:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.attempts)||0)),correct:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.correct)||0))}};
+ return {...DEFAULT_DB,...x,done:Number.isFinite(+x.done)&&+x.done>=0?Math.floor(+x.done):0,correct:Number.isFinite(+x.correct)&&+x.correct>=0?Math.floor(+x.correct):0,attempts:Number.isFinite(+x.attempts)&&+x.attempts>=0?Math.floor(+x.attempts):0,wrong:Array.isArray(x.wrong)?x.wrong.filter(v=>v&&typeof v==="object"):[],mastered:Array.isArray(x.mastered)?x.mastered:[],history:Array.isArray(x.history)?x.history:[],uncertain:Array.isArray(x.uncertain)?x.uncertain.filter(v=>v&&typeof v==="object"):[],itemStatus:x.itemStatus&&typeof x.itemStatus==="object"&&!Array.isArray(x.itemStatus)?Object.fromEntries(Object.entries(x.itemStatus).filter(([k,v])=>/^(v|g|sent|qa|dialog|read|write):\d+$/.test(k)&&["unmastered","learning","mastered"].includes(v))):{},progress:{speak:{shadow:Math.max(0,Math.floor(+(x.progress&&x.progress.speak&&x.progress.speak.shadow)||0)),qa:Math.max(0,Math.floor(+(x.progress&&x.progress.speak&&x.progress.speak.qa)||0))},write:Math.max(0,Math.floor(+(x.progress&&x.progress.write)||0)),grammar:x.progress&&x.progress.grammar&&typeof x.progress.grammar==="object"&&!Array.isArray(x.progress.grammar)?Object.fromEntries(Object.entries(x.progress.grammar).map(([k,v])=>[k,Math.max(0,Math.floor(+v||0))])):{}},grammarQuiz:{attempts:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.attempts)||0)),correct:Math.max(0,Math.floor(+(x.grammarQuiz&&x.grammarQuiz.correct)||0))}};
 }
 let db;
 try{db=normalizeDB(JSON.parse(localStorage.getItem("n5formal")||"null"));}catch(e){console.warn("学习记录读取失败，将使用空记录：",e);db=normalizeDB(null);}
 const $=x=>document.getElementById(x);let curL=null,curR=0,curW=0,curS=0,rec=null,reviewIndex=0,lAnswered=false;
+let wrongReviewActive=false,currentWrongKey=null;let speakTabVisited=false,writeTabVisited=false,grammarTabVisited=false;
+function chooseNextIndex(length,cursor,statusForIndex){
+ if(!length)return 0;
+ const start=((Number(cursor)||0)%length+length)%length;
+ const allowMastered=Math.random()<0.16;
+ for(let step=0;step<length;step++){
+  const i=(start+step)%length,st=statusForIndex?statusForIndex(i):"";
+  if(allowMastered?st==="mastered":st!=="mastered")return i;
+ }
+ return start;
+}
+function nextWrongIndex(){
+ if(!db.wrong.length)return -1;
+ const current=db.wrong.findIndex(x=>markIdentity(x)===currentWrongKey);
+ return current<0?0:current+1<db.wrong.length?current+1:-1;
+}
+function loadWrongReview(item){
+ if(!item){wrongReviewActive=false;currentWrongKey=null;alert("錯題本中的待复习题目已经练完了。");return;}
+ wrongReviewActive=true;currentWrongKey=markIdentity(item);
+ if(item.kind==="语法"){
+  document.querySelector('[data-tab="grammar"]').click();
+  if($("gCat"))$("gCat").value="all";
+  startGrammarQuiz(item,true);return;
+ }
+ if(item.kind==="阅读"){
+  const idx=READ.findIndex(x=>x[1]===item.q);
+  if(idx>=0){curR=idx;document.querySelector('[data-tab="read"]').click();loadR();return;}
+ }
+ document.querySelector('[data-tab="listen"]').click();
+ $("lType").value="word";lAnswered=false;$("lSubmit").disabled=false;
+ curL={q:item.q,answers:[item.a],meaning:"错题复习",key:item.key||item.a,kind:"review"};
+ $("lPrompt").textContent="错题已载入，点击播放。";$("lAnswer").value="";$("lFeedback").innerHTML="";updateMarkButton();
+}
+function advanceWrongReview(){
+ const i=nextWrongIndex();
+ if(i<0){wrongReviewActive=false;currentWrongKey=null;alert("本轮错题已复习到最后一道。可重新开始，或在错题列表中标记掌握。") ;return;}
+ loadWrongReview(db.wrong[i]);
+}
 
 const STATUS_META={unmastered:"未掌握",learning:"不熟练",mastered:"掌握"};
 function itemStatus(key){return STATUS_META[db.itemStatus[key]]?db.itemStatus[key]:"";}
@@ -223,11 +261,13 @@ function renderMarkedReview(){
 }
 function updateMarkedReviewCard(){
  const box=$("markedReviewCurrent");if(!box)return;
- const candidates=allKnowledgeItems().filter(x=>itemStatus(x.key)!=="mastered");
- if(!candidates.length){box.classList.remove("hidden");box.textContent="目前没有待滚动复习的未掌握或不熟练项目。";return;}
+ const filter=$("reviewStatusFilter")?.value||"all";
+ let candidates=allKnowledgeItems().filter(x=>["mastered","learning"].includes(itemStatus(x.key)));
+ if(filter!=="all")candidates=candidates.filter(x=>itemStatus(x.key)===filter);
+ if(!candidates.length){box.classList.remove("hidden");box.textContent=filter==="all"?"滚动复习只从已标记为「掌握」或「不熟练」的知识点中抽取；目前还没有符合条件的项目。":"当前筛选下没有符合条件的「掌握／不熟练」项目。";return;}
  const x=candidates[Math.floor(Math.random()*candidates.length)];
  box.classList.remove("hidden");
- box.innerHTML=`<b>滚动复习 · ${escapeHTML(x.type)}</b><div class="japanese" style="font-size:19px;margin:6px 0">${escapeHTML(x.title)}</div><div class="small">${escapeHTML(x.detail)}</div><div style="margin-top:8px">${statusSelect(x.key)}</div>`;
+ box.innerHTML=`<b>滚动复习 · ${escapeHTML(x.type)}</b><div class="japanese" style="font-size:19px;margin:6px 0">${escapeHTML(x.title)}</div><div class="small">${escapeHTML(x.detail)}</div><div class="small" style="margin-top:5px">当前状态：${escapeHTML(STATUS_META[itemStatus(x.key)])}</div><div style="margin-top:8px">${statusSelect(x.key)}</div>`;
  bindStatusControls(box);
 }
 
@@ -333,18 +373,18 @@ async function speak(text,rate){
     alert("日语语音启动失败。请稍后重试；如果持续失败，可能需要重新启动 Android 语音服务。");
   }
 }
-function pickL(){lAnswered=false;$("lSubmit").disabled=false;let type=$("lType").value,level=+$("lLevel").value,arr=type==="word"?V.filter(x=>x[0]&&((level===1?["数字","时间","家庭","地点","饮食","动词","代词","学习"].includes(x[3]):level===2?x[3]!=="抽象":true))).map(x=>({q:x[0],answers:[x[0],x[1]].filter(Boolean),meaning:x[2],key:x[0],kind:"word"})):type==="sentence"?SENT.filter(x=>level===1?x[2]==="基础":level===2?x[2]!=="综合":true).map(x=>({q:x[0],answers:[x[0],x[1]],meaning:"句子听写",key:x[1],kind:"sentence"})):DIALOG.map(x=>({q:x[0],answers:x,meaning:"对话听写",key:x[1],kind:"dialogue"}));if($("lCount").value==="review"&&db.wrong.length){let w=db.wrong[Math.floor(Math.random()*db.wrong.length)];curL={q:w.q,answers:[w.a],meaning:"错题复习",key:w.a,kind:"review"}}else curL=arr[Math.floor(Math.random()*arr.length)];$("lPrompt").textContent="题目已准备。点击播放，只听不看。";$("lAnswer").value="";$("lFeedback").innerHTML="";$("lNum").textContent="题库随机抽题";updateMarkButton()}
+function pickL(){wrongReviewActive=false;currentWrongKey=null;lAnswered=false;$("lSubmit").disabled=false;let type=$("lType").value,level=+$("lLevel").value,arr=type==="word"?V.filter(x=>x[0]&&((level===1?["数字","时间","家庭","地点","饮食","动词","代词","学习"].includes(x[3]):level===2?x[3]!=="抽象":true))).map(x=>({q:x[0],answers:[x[0],x[1]].filter(Boolean),meaning:x[2],key:x[0],kind:"word"})):type==="sentence"?SENT.filter(x=>level===1?x[2]==="基础":level===2?x[2]!=="综合":true).map(x=>({q:x[0],answers:[x[0],x[1]],meaning:"句子听写",key:x[1],kind:"sentence"})):DIALOG.map(x=>({q:x[0],answers:x,meaning:"对话听写",key:x[1],kind:"dialogue"}));if($("lCount").value==="review"){if(db.wrong.length){loadWrongReview(db.wrong[0]);return;}$("lPrompt").textContent="错题本目前为空。";$("lFeedback").innerHTML='<div class="feedback info">目前没有待复习错题。</div>';curL=null;return;}else curL=arr[Math.floor(Math.random()*arr.length)];$("lPrompt").textContent="题目已准备。点击播放，只听不看。";$("lAnswer").value="";$("lFeedback").innerHTML="";$("lNum").textContent="题库随机抽题";updateMarkButton()}
 function playL(rate){if(curL)speak(curL.q,rate)}
 function markIdentity(item){return String(item.kind||"")+"::"+String(item.key||item.q||"")}
 function isMarkedCurrent(){return !!curL&&db.uncertain.some(x=>x.id===markIdentity(curL))}
 function updateMarkButton(){if($("lPromptStatus")&&curL){let k="";const wi=V.findIndex(x=>x[0]===curL.q||x[1]===curL.q);const si=SENT.findIndex(x=>x[0]===curL.q),di=DIALOG.findIndex(x=>x[0]===curL.q);if(wi>=0)k="v:"+wi;else if(si>=0)k="sent:"+si;else if(di>=0)k="dialog:"+di;if(k){$("lPromptStatus").innerHTML=statusSelect(k);bindStatusControls($("lPromptStatus"));}}const b=$("lMark");if(!b)return;const marked=isMarkedCurrent();b.textContent=marked?"★ 已标记（取消标记）":"☆ 标记为不确定";$("lMarkStatus").textContent=marked?"这道内容已保存在不确定清单中。":"对拿不准的题目进行标记，答对也可以标记。"}
 function renderUncertain(){const box=$("lMarkedList");if(!box)return;$("lMarkCount").textContent=db.uncertain.length+" 项";box.innerHTML=db.uncertain.length?db.uncertain.map((x,i)=>`<div class="item"><div style="min-width:0"><b class="japanese">${escapeHTML(x.key||x.q||"")}</b><div class="small">${escapeHTML(x.meaning||"")}${x.kind?" · "+escapeHTML(x.kind):""}</div><div class="small">${escapeHTML(x.q||"")}</div></div><button class="gray" data-unmark="${i}">移除</button></div>`).join(""):'<div class="muted small">还没有标记内容。听写时遇到不确定的词汇或句式，可以随时标记。</div>';box.querySelectorAll("[data-unmark]").forEach(b=>b.onclick=()=>{db.uncertain.splice(Number(b.dataset.unmark),1);persist()})}
 $("lMark").onclick=()=>{if(!curL)return alert("请先开始一道听写题，再进行标记。");const id=markIdentity(curL),idx=db.uncertain.findIndex(x=>x.id===id);if(idx>=0)db.uncertain.splice(idx,1);else db.uncertain.push({id,q:curL.q,key:curL.key||curL.q,meaning:curL.meaning||"",kind:curL.kind||"听写",date:new Date().toISOString()});persist()};
-$("lPlay").onclick=()=>playL();$("lSlow").onclick=()=>playL(.58);$("lNext").onclick=pickL;$("lType").onchange=pickL;$("lLevel").onchange=pickL;$("lCount").onchange=pickL;
+$("lPlay").onclick=()=>playL();$("lSlow").onclick=()=>playL(.58);$("lNext").onclick=()=>{if(wrongReviewActive&&curL&&curL.kind==="review")advanceWrongReview();else pickL()};$("lType").onchange=pickL;$("lLevel").onchange=pickL;$("lCount").onchange=pickL;
 $("lSubmit").onclick=()=>{if(lAnswered)return;let a=$("lAnswer").value.trim();if(!a)return $("lFeedback").innerHTML='<div class="feedback info">先写下听到的内容。</div>';let ok=curL.answers.some(x=>norm(x)===norm(a));lAnswered=true;$("lSubmit").disabled=true;db.done++;db.attempts++;if(ok)db.correct++;else if(!db.wrong.some(x=>x.key===curL.key)){db.wrong.push({q:curL.q,a:curL.answers[0],key:curL.key,kind:"听写",user:a,meaning:curL.meaning})}db.history.push({kind:"听写",ok,date:new Date().toISOString()});$("lPrompt").textContent=curL.q;$("lFeedback").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'正确！':'这题需要复习。'}<br><b>参考答案：</b>${escapeHTML(curL.answers.join(" / "))}<br><span class="small">${escapeHTML(curL.meaning||"")}</span></div>`;persist()};
-function loadS(){const mode=$("sMode").value,item=mode==="qa"?QA[curS%QA.length]:SENT[curS%SENT.length];$("sPrompt").textContent=item[0];$("sAnswer").value="";$("sFeedback").innerHTML="";$("sPromptStatus").innerHTML=statusSelect((mode==="qa"?"qa:":"sent:")+(curS%(mode==="qa"?QA.length:SENT.length)));bindStatusControls($("sPromptStatus"))}
-$("sMode").onchange=()=>{curS=0;loadS()};
-$("sPlay").onclick=()=>speak($("sPrompt").textContent);$("sNext").onclick=()=>{curS++;loadS()};
+function loadS(){const mode=$("sMode").value,arr=mode==="qa"?QA:SENT,key=mode==="qa"?"qa:":"sent:",cursor=db.progress.speak[mode]||0;curS=chooseNextIndex(arr.length,cursor,i=>itemStatus(key+i));db.progress.speak[mode]=(curS+1)%arr.length;persist();const item=arr[curS];$("sPrompt").textContent=item[0];$("sAnswer").value="";$("sFeedback").innerHTML="";$("sPromptStatus").innerHTML=statusSelect(key+curS);bindStatusControls($("sPromptStatus"))}
+$("sMode").onchange=()=>loadS();
+$("sPlay").onclick=()=>speak($("sPrompt").textContent);$("sNext").onclick=()=>loadS();
 $("sMic").onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const feedback=$("sFeedback"), answer=$("sAnswer");
@@ -434,9 +474,9 @@ $("sMic").onclick=()=>{
 };
 $("sCheck").onclick=()=>{const a=$("sAnswer").value.trim();if(!a){$("sFeedback").innerHTML='<div class="feedback info">请先输入或转写你的回答。</div>';return;}const mode=$("sMode").value;if(mode==="shadow"){const ref=$("sPrompt").textContent,same=norm(a)===norm(ref);$("sFeedback").innerHTML=`<div class="feedback ${same?"good":"info"}"><b>${same?"转写文字与示范句一致":"请对照示范句检查"}</b><div>你的转写：${escapeHTML(a)}</div><div>示范句：${escapeHTML(ref)}</div><div class="small">文字一致不代表发音完全准确；本页面无法可靠评估音高、节奏和音素。</div></div>`;}else{const expected=QA[curS%QA.length][1];$("sFeedback").innerHTML=`<div class="feedback info"><b>已记录回答</b><div>你的回答：${escapeHTML(a)}</div><div>参考回答：${escapeHTML(expected)}</div><div class="small">问答题允许结合个人情况作答。参考回答不是唯一答案，请检查是否回应问题重点及助词、句末礼貌形式。</div></div>`;}db.done++;db.history.push({kind:"口语练习",date:new Date().toISOString()});persist()};
 function loadR(){let x=READ[curR%READ.length];$("rPromptStatus").innerHTML=statusSelect("read:"+(curR%READ.length));bindStatusControls($("rPromptStatus"));$("rText").textContent=x[0];$("rQuestion").textContent=x[1];$("rFeedback").innerHTML="";$("rChoices").innerHTML="";x[2].forEach((c,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=(i+1)+". "+c;b.onclick=()=>{db.done++;db.attempts++;let ok=i===x[3];if(ok)db.correct++;else if(!db.wrong.some(w=>w.key===x[1]))db.wrong.push({q:x[1],a:x[2][x[3]],key:x[1],kind:"阅读",user:c,meaning:x[0]});db.history.push({kind:"阅读",ok,date:new Date().toISOString()});$("rFeedback").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'回答正确！':'再检查一下文章信息。'} 正确答案：${x[2][x[3]]}</div>`;persist();[...$("rChoices").children].forEach(y=>y.disabled=true)};$("rChoices").appendChild(b)})}
-$("rNext").onclick=()=>{curR++;loadR()};
-function loadW(){$("wPrompt").textContent=WR[curW%WR.length][0];$("wHintBox").classList.add("hidden");$("wAnswer").value="";$("wFeedback").innerHTML="";$("wPromptStatus").innerHTML=statusSelect("write:"+(curW%WR.length));bindStatusControls($("wPromptStatus"))}
-$("wHint").onclick=()=>{$("wHintBox").textContent="关键词／句型提示："+WR[curW%WR.length][1];$("wHintBox").classList.remove("hidden")};$("wNext").onclick=()=>{curW++;loadW()};
+$("rNext").onclick=()=>{if(wrongReviewActive)advanceWrongReview();else{curR++;loadR()}};
+function loadW(){curW=chooseNextIndex(WR.length,db.progress.write,i=>itemStatus("write:"+i));db.progress.write=(curW+1)%WR.length;persist();$("wPrompt").textContent=WR[curW][0];$("wHintBox").classList.add("hidden");$("wAnswer").value="";$("wFeedback").innerHTML="";$("wPromptStatus").innerHTML=statusSelect("write:"+curW);bindStatusControls($("wPromptStatus"))}
+$("wHint").onclick=()=>{$("wHintBox").textContent="关键词／句型提示："+WR[curW][1];$("wHintBox").classList.remove("hidden")};$("wNext").onclick=()=>loadW();
 function writingCompare(user,entry){
  const ref=entry[2],alts=Array.isArray(entry[3])?entry[3]:[];
  const clean=x=>norm(String(x||"").replace(/[「」『』（）()]/g,""));
@@ -522,18 +562,19 @@ const GRAMMAR_QUIZ_EXTRA=[
 {cat:"句子理解",prompt:"「昨日、テレビを見ませんでした。」表示：",options:["昨天看电视了","昨天没看电视","今天没看电视","明天看电视"],answer:1,explain:"「ませんでした」是礼貌体过去否定。"}
 ];
 function grammarCorePool(){const cat=$("gCat").value;const pool=GRAMMAR_QUIZ_EXTRA.filter(q=>cat==="all"||q.cat===cat).map(q=>({...q,kind:"applied"}));const skip=OUT_OF_N5_GRAMMAR;G.forEach((x,i)=>{if(skip.test(x[1]+x[0]))return;if(cat!=="all"&&x[0]!==cat)return;const meanings=[...new Set(G.filter((y,j)=>j!==i&&y[2]!==x[2]).map(y=>y[2]))];if(meanings.length<3)return;let opts=shuffle([x[2],...shuffle(meanings).slice(0,3)]);pool.push({cat:x[0],prompt:`句型「${x[1]}」主要表示什么？`,options:opts,answer:opts.indexOf(x[2]),explain:`${x[2]}。例句：${x[3]}`,kind:"pattern",grammarIndex:i});});return pool;}
-function startGrammarQuiz(reviewItem=null){const pool=grammarCorePool();if(!pool.length){$("gQuizArea").classList.remove("hidden");$("gQuizArea").innerHTML='<div class="feedback info">这个分类暂时没有测验题，请切换分类。</div>';return;}let q=null;if(reviewItem&&reviewItem.grammarQuestion)q={...reviewItem.grammarQuestion};else if(reviewItem&&Number.isInteger(reviewItem.grammarIndex))q=pool.find(x=>x.grammarIndex===reviewItem.grammarIndex)||null;if(!q)q=pool[Math.floor(Math.random()*pool.length)];if(pool.length>1&&activeGrammarQuiz&&q.prompt===activeGrammarQuiz.prompt&&!reviewItem)q=pool.find(x=>x.prompt!==activeGrammarQuiz.prompt)||q;activeGrammarQuiz={...q,answered:false};const area=$("gQuizArea");area.classList.remove("hidden");area.innerHTML=`<div class="row between"><b>语法练习 · ${escapeHTML(q.cat)}</b><span class="pill">${q.kind==="applied"?"应用题":"句型辨析"}</span></div><div class="prompt" style="font-size:19px;margin:12px 0"><span class="japanese">${escapeHTML(q.prompt)}</span></div><div id="gOptions">${q.options.map((o,i)=>`<button type="button" class="choice" data-g-answer="${i}">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div><div id="gQuizResult" aria-live="polite"></div><div class="row" style="margin-top:10px"><button type="button" class="alt" id="gNext" disabled>下一题</button><button type="button" class="gray" id="gShowAnswer">查看解析</button></div>`;area.querySelectorAll("[data-g-answer]").forEach(b=>b.addEventListener("click",()=>answerGrammarQuiz(Number(b.dataset.gAnswer))));$("gNext").onclick=startGrammarQuiz;$("gShowAnswer").onclick=()=>showGrammarExplanation(false);$("gFeedback").innerHTML="";}
+function startGrammarQuiz(reviewItem=null,isWrongReview=false){const pool=grammarCorePool();if(!pool.length){$("gQuizArea").classList.remove("hidden");$("gQuizArea").innerHTML='<div class="feedback info">这个分类暂时没有测验题，请切换分类。</div>';return;}let q=null;if(reviewItem&&reviewItem.grammarQuestion)q={...reviewItem.grammarQuestion};else if(reviewItem&&Number.isInteger(reviewItem.grammarIndex))q=pool.find(x=>x.grammarIndex===reviewItem.grammarIndex)||null;if(!q){const catKey=$("gCat").value||"all",cursor=db.progress.grammar[catKey]||0;const chosen=chooseNextIndex(pool.length,cursor,i=>pool[i].grammarIndex!==undefined?itemStatus("g:"+pool[i].grammarIndex):"");q=pool[chosen];db.progress.grammar[catKey]=(chosen+1)%pool.length;persist();}if(pool.length>1&&activeGrammarQuiz&&q.prompt===activeGrammarQuiz.prompt&&!reviewItem){const alt=pool.find(x=>x.prompt!==activeGrammarQuiz.prompt);if(alt)q=alt;}activeGrammarQuiz={...q,answered:false,wrongReview:!!isWrongReview};const area=$("gQuizArea");area.classList.remove("hidden");area.innerHTML=`<div class="row between"><b>语法练习 · ${escapeHTML(q.cat)}</b><span class="pill">${q.kind==="applied"?"应用题":"句型辨析"}</span></div><div class="prompt" style="font-size:19px;margin:12px 0"><span class="japanese">${escapeHTML(q.prompt)}</span></div><div id="gOptions">${q.options.map((o,i)=>`<button type="button" class="choice" data-g-answer="${i}">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div><div id="gQuizResult" aria-live="polite"></div><div class="row" style="margin-top:10px"><button type="button" class="alt" id="gNext" disabled>下一题</button><button type="button" class="gray" id="gShowAnswer">查看解析</button></div>`;area.querySelectorAll("[data-g-answer]").forEach(b=>b.addEventListener("click",()=>answerGrammarQuiz(Number(b.dataset.gAnswer))));$("gNext").onclick=()=>{if(wrongReviewActive&&activeGrammarQuiz&&activeGrammarQuiz.wrongReview)advanceWrongReview();else startGrammarQuiz();};$("gShowAnswer").onclick=()=>showGrammarExplanation(false);$("gFeedback").innerHTML="";}
 function answerGrammarQuiz(optionIndex){if(!activeGrammarQuiz||activeGrammarQuiz.answered)return;const selected=activeGrammarQuiz.options[optionIndex];if(selected===undefined)return;activeGrammarQuiz.answered=true;const ok=optionIndex===activeGrammarQuiz.answer;db.done++;db.attempts++;db.grammarQuiz.attempts++;if(ok){db.correct++;db.grammarQuiz.correct++;}else{const key=activeGrammarQuiz.grammarIndex!==undefined?`grammar:${activeGrammarQuiz.grammarIndex}`:`gq:${activeGrammarQuiz.cat}:${activeGrammarQuiz.prompt}`;if(!db.wrong.some(w=>w.kind==="语法"&&w.key===key))db.wrong.push({q:activeGrammarQuiz.prompt,a:activeGrammarQuiz.options[activeGrammarQuiz.answer],key,kind:"语法",user:selected,meaning:activeGrammarQuiz.explain,grammarIndex:activeGrammarQuiz.grammarIndex,grammarQuestion:{cat:activeGrammarQuiz.cat,prompt:activeGrammarQuiz.prompt,options:activeGrammarQuiz.options,answer:activeGrammarQuiz.answer,explain:activeGrammarQuiz.explain,kind:activeGrammarQuiz.kind}});}db.history.push({kind:"语法测验",ok,date:new Date().toISOString()});$("gOptions").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(i===activeGrammarQuiz.answer)b.style.background="#dff3e9";else if(i===optionIndex)b.style.background="#fde7e9";});$("gQuizResult").innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'回答正确！':'这次没有答对。'}<br><b>正确答案：</b>${escapeHTML(activeGrammarQuiz.options[activeGrammarQuiz.answer])}</div>`;$("gNext").disabled=false;persist();showGrammarExplanation(true);}
 function showGrammarExplanation(){if(!activeGrammarQuiz)return;const result=$("gQuizResult");if(result.querySelector(".grammar-explanation"))return;result.insertAdjacentHTML("beforeend",`<div class="feedback info grammar-explanation"><b>解析</b><br>${escapeHTML(activeGrammarQuiz.explain||"请结合句型接续与例句理解。")}</div>`);if($("gNext"))$("gNext").disabled=false;}
-$("gCat").onchange=()=>{renderG();$("gQuizArea").classList.add("hidden");activeGrammarQuiz=null;};$("gQuiz").addEventListener("click",startGrammarQuiz);$("gQuizAgain").addEventListener("click",startGrammarQuiz);
+$("gCat").onchange=()=>{wrongReviewActive=false;currentWrongKey=null;renderG();$("gQuizArea").classList.add("hidden");activeGrammarQuiz=null;};$("gQuiz").addEventListener("click",()=>{wrongReviewActive=false;currentWrongKey=null;startGrammarQuiz();});$("gQuizAgain").addEventListener("click",()=>{wrongReviewActive=false;currentWrongKey=null;startGrammarQuiz();});
 function renderWrong(){$("wrongReviewList").innerHTML=db.wrong.length?db.wrong.map((x,i)=>`<div class="item"><div style="min-width:0"><b>${escapeHTML(x.q||"")}</b><div class="small">你的答案：${escapeHTML(x.user||"—")} · 参考：${escapeHTML(x.a||"")}</div><div class="small">${escapeHTML(x.kind||"")}</div></div><button class="alt" data-master="${i}">掌握了</button></div>`).join(""):'<div class="muted">错题本暂时为空。保持练习！</div>';$("wrongReviewList").querySelectorAll("[data-master]").forEach(b=>b.onclick=()=>{let x=db.wrong.splice(+b.dataset.master,1)[0];db.mastered.push(x.key);persist()})}
-$("reviewStart").onclick=()=>{if(!db.wrong.length)return alert("目前没有待复习错题。");let x=db.wrong[0];if(x.kind==="语法"){document.querySelector('[data-tab="grammar"]').click();$("gCat").value="all";startGrammarQuiz(x);return;}$("lType").value="word";lAnswered=false;$("lSubmit").disabled=false;curL={q:x.q,answers:[x.a],meaning:"错题复习",key:x.key,kind:"review"};document.querySelector('[data-tab="listen"]').click();$("lPrompt").textContent="错题已载入，点击播放。";$("lAnswer").value="";$("lFeedback").innerHTML="";updateMarkButton()};
+$("reviewStart").onclick=()=>{if(!db.wrong.length){wrongReviewActive=false;return alert("目前没有待复习错题。");}loadWrongReview(db.wrong[0])};
+$("reviewNextWrong").onclick=()=>{if(!wrongReviewActive){if(!db.wrong.length)return alert("目前没有待复习错题。");loadWrongReview(db.wrong[0]);}else advanceWrongReview()};
 function exportData(){try{const blob=new Blob([JSON.stringify(normalizeDB(db),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="N5学习记录备份.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(e){alert("导出失败："+(e.message||e));}}
 $("reviewExport").onclick=exportData;$("exportAll").onclick=exportData;$("reviewClear").onclick=()=>{if(confirm("确定清空错题本？")){db.wrong=[];persist()}};
 $("resetAll").onclick=()=>{if(confirm("确定重置全部本机学习数据？建议先导出备份。")){db=normalizeDB(null);persist()}};
 $("importFile").onchange=e=>{let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||typeof x!=="object"||Array.isArray(x)||!Array.isArray(x.wrong)||!Number.isFinite(Number(x.done)))throw new Error("结构不匹配");db=normalizeDB(x);persist();alert("备份导入成功，学习记录已恢复。");}catch(err){alert("文件格式不正确或内容不完整，原有记录未被替换。"+(err&&err.message?"\n"+err.message:""));}finally{e.target.value="";}};r.onerror=()=>alert("文件读取失败，请重新选择备份文件。");r.readAsText(f)};
 $("reviewStatusFilter").onchange=renderMarkedReview;$("reviewNextMarked").onclick=updateMarkedReviewCard;
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main>section.panel").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("main>section.panel").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");if(b.dataset.tab==="speak"){if(speakTabVisited)loadS();speakTabVisited=true;}else if(b.dataset.tab==="write"){if(writeTabVisited)loadW();writeTabVisited=true;}else if(b.dataset.tab==="grammar"){if(grammarTabVisited||!activeGrammarQuiz)startGrammarQuiz();grammarTabVisited=true;}});
 [...new Set(V.map(x=>x[3]))].sort().forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("vCat").appendChild(o)});
 [...new Set(G.map(x=>x[0]))].forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("gCat").appendChild(o)});
 
